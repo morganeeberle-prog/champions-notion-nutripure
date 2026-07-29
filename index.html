@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Champions Notion — Nutripure</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,500&family=Hanken+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+/* ─── TOKENS ─────────────────────────────────────────────── */
+:root{
+  --paper:#F4F0E7;--paper-2:#FBF8F1;--ink:#22201C;--muted:#6E665B;--faint:#A39A8C;
+  --line:rgba(34,32,28,.12);--line-strong:rgba(34,32,28,.22);
+  --accent:#C8552F;--accent-soft:#F2DDD2;
+  --sage:#4E6B52;--sage-soft:#DDE7DA;
+  --notion:#000000;--notion-soft:#F0F0EE;
+  --shadow:0 1px 2px rgba(34,32,28,.05),0 8px 30px rgba(34,32,28,.07);
+  --radius:16px;
+  --display:"Fraunces",Georgia,serif;
+  --body:"Hanken Grotesk",system-ui,sans-serif;
+  --mono:"JetBrains Mono",monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--body);background:var(--paper);color:var(--ink);line-height:1.6;-webkit-font-smoothing:antialiased;min-height:100vh}
+body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.5;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E")}
+
+/* ─── LAYOUT ─────────────────────────────────────────────── */
+.app{position:relative;z-index:1;display:grid;grid-template-columns:312px 1fr;min-height:100vh}
+.sidebar{border-right:1px solid var(--line);background:rgba(251,248,241,.6);backdrop-filter:blur(6px);
+  padding:30px 24px;display:flex;flex-direction:column;gap:26px;
+  position:sticky;top:0;height:100vh;overflow-y:auto}
+.main{overflow-x:hidden}
+.scroller{max-width:760px;margin:0 auto;padding:64px 48px 120px}
+
+/* ─── SIDEBAR ─────────────────────────────────────────────── */
+.brand{display:flex;align-items:center;gap:11px}
+.brand .mark{width:34px;height:34px;border-radius:9px;background:var(--ink);color:var(--paper);
+  display:grid;place-items:center;font-family:var(--display);font-size:20px;font-weight:600;flex-shrink:0}
+.brand .t1{font-family:var(--display);font-size:16px;font-weight:600;line-height:1.1}
+.brand .t2{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);margin-top:2px}
+.progress-card{border:1px solid var(--line);border-radius:14px;padding:18px;background:var(--paper-2);
+  display:flex;align-items:center;gap:16px}
+.ring{position:relative;width:64px;height:64px;flex-shrink:0}
+.ring svg{transform:rotate(-90deg)}
+.ring .pct{position:absolute;inset:0;display:grid;place-items:center;
+  font-family:var(--display);font-size:17px;font-weight:600}
+.progress-card .lbl{font-size:12.5px;color:var(--muted);line-height:1.35}
+.progress-card .lbl b{display:block;font-family:var(--display);font-size:14px;color:var(--ink);font-weight:600}
+
+/* notion link in sidebar */
+.notion-link-sidebar{display:none;border:1px solid var(--line);border-radius:10px;
+  padding:12px 14px;background:var(--notion-soft);text-decoration:none;gap:8px;align-items:center}
+.notion-link-sidebar.visible{display:flex}
+.notion-link-sidebar .nl-ic{font-size:16px}
+.notion-link-sidebar .nl-txt{font-size:12px;color:var(--muted);line-height:1.3}
+.notion-link-sidebar .nl-txt b{display:block;color:var(--ink);font-size:12.5px}
+.notion-link-sidebar:hover{border-color:var(--ink);background:var(--paper-2)}
+
+.nav{display:flex;flex-direction:column;gap:20px}
+.nav-group .gh{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--faint);margin-bottom:9px;padding-left:4px;font-weight:700}
+.nav-item{display:flex;align-items:center;gap:10px;width:100%;text-align:left;
+  background:none;border:none;cursor:pointer;font-family:var(--body);font-size:13.5px;
+  color:var(--muted);padding:7px 9px;border-radius:9px;transition:.18s;line-height:1.25}
+.nav-item:hover{background:rgba(34,32,28,.05);color:var(--ink);transform:translateX(2px)}
+.nav-item.active{background:var(--ink);color:var(--paper)}
+.nav-item.active .tick{border-color:var(--paper)}
+.tick{width:17px;height:17px;border-radius:50%;border:1.6px solid var(--line-strong);
+  flex-shrink:0;display:grid;place-items:center;transition:.2s}
+.nav-item.done .tick{background:var(--sage);border-color:var(--sage)}
+.nav-item.done .tick svg{opacity:1}
+.tick svg{opacity:0;width:9px;height:9px;stroke:#fff;stroke-width:3;fill:none}
+.reset{margin-top:auto;font-size:11.5px;color:var(--faint);background:none;border:none;
+  cursor:pointer;text-align:left;padding:6px 4px;font-family:var(--body);transition:.15s}
+.reset:hover{color:var(--accent)}
+
+/* ─── CONTENT ─────────────────────────────────────────────── */
+.view{animation:fade .45s ease both}
+@keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.stagger>*{animation:fade .5s ease both}
+.stagger>*:nth-child(1){animation-delay:.02s}.stagger>*:nth-child(2){animation-delay:.08s}
+.stagger>*:nth-child(3){animation-delay:.14s}.stagger>*:nth-child(4){animation-delay:.2s}
+.stagger>*:nth-child(5){animation-delay:.26s}.stagger>*:nth-child(6){animation-delay:.32s}
+.stagger>*:nth-child(7){animation-delay:.38s}.stagger>*:nth-child(8){animation-delay:.44s}
+
+.eyebrow{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--accent);font-weight:700;margin-bottom:14px}
+h1{font-family:var(--display);font-weight:500;font-size:clamp(34px,5vw,54px);line-height:1.04;letter-spacing:-.01em;margin-bottom:18px}
+.lead{font-size:18px;color:var(--muted);max-width:60ch}
+h2{font-family:var(--display);font-weight:600;font-size:30px;line-height:1.1;margin-bottom:10px;display:flex;align-items:center;gap:14px}
+h2 .ic{font-size:30px;line-height:1}
+.crumb{font-size:12.5px;letter-spacing:.05em;color:var(--faint);text-transform:uppercase;font-weight:600;margin-bottom:18px}
+.points{list-style:none;margin:26px 0;display:flex;flex-direction:column;gap:2px}
+.points li{position:relative;padding:13px 0 13px 30px;border-bottom:1px solid var(--line);font-size:15.5px}
+.points li:last-child{border-bottom:none}
+.points li::before{content:"";position:absolute;left:4px;top:21px;width:7px;height:7px;border-radius:2px;background:var(--accent);transform:rotate(45deg)}
+.points b{font-weight:600}
+code{font-family:var(--mono);font-size:.86em;background:var(--ink);color:var(--paper);padding:1px 7px;border-radius:5px;font-weight:500}
+.tip{display:flex;gap:13px;background:var(--accent-soft);border-radius:12px;padding:16px 18px;margin:26px 0;border:1px solid rgba(200,85,47,.2)}
+.tip .ti{font-size:18px;flex-shrink:0}
+.tip p{font-size:14.5px;color:#7a3a22}
+
+/* ─── EXERCISE BOX ─────────────────────────────────────────── */
+.exercise{border:1.5px dashed var(--line-strong);border-radius:14px;padding:22px 24px;margin:28px 0;transition:.3s}
+.exercise.done{border-style:solid;border-color:var(--sage);background:var(--sage-soft)}
+.xh{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--sage);font-weight:700;margin-bottom:8px}
+.xt{font-family:var(--display);font-size:18px;font-weight:600;margin-bottom:8px}
+.exercise ul{margin:10px 0 14px 0;padding-left:18px;display:flex;flex-direction:column;gap:4px}
+.exercise ul li{font-size:14.5px;color:var(--muted)}
+.check-btn{display:flex;align-items:center;gap:9px;background:none;border:1.5px solid var(--line-strong);
+  border-radius:9px;padding:9px 16px;cursor:pointer;font-family:var(--body);font-size:14px;
+  color:var(--muted);transition:.2s;margin-top:6px}
+.check-btn:hover{border-color:var(--sage);color:var(--sage)}
+.exercise.done .check-btn{border-color:var(--sage);color:var(--sage);background:rgba(78,107,82,.08)}
+.cb{width:18px;height:18px;border-radius:5px;border:1.6px solid currentColor;
+  display:grid;place-items:center;flex-shrink:0;transition:.2s}
+.cb svg{opacity:0;width:10px;height:10px;stroke:currentColor;stroke-width:3;fill:none;transition:.2s}
+.exercise.done .cb svg{opacity:1}
+
+/* Notion link block inside lesson */
+.notion-exercise-link{display:none;align-items:center;gap:12px;padding:14px 18px;
+  border-radius:12px;background:var(--notion-soft);border:1px solid rgba(0,0,0,.1);
+  text-decoration:none;margin-top:14px;transition:.2s}
+.notion-exercise-link.visible{display:flex}
+.notion-exercise-link:hover{border-color:var(--ink);transform:translateY(-1px)}
+.notion-exercise-link .nel-ic{font-size:22px}
+.notion-exercise-link .nel-body{}
+.notion-exercise-link .nel-body b{display:block;font-size:14px;color:var(--ink)}
+.notion-exercise-link .nel-body small{font-size:12.5px;color:var(--muted)}
+
+/* ─── NAV ROW ─────────────────────────────────────────────── */
+.nav-row{display:flex;align-items:center;justify-content:space-between;gap:16px;
+  padding-top:32px;margin-top:32px;border-top:1px solid var(--line);flex-wrap:wrap}
+.btn{font-family:var(--body);font-size:14px;font-weight:500;padding:10px 20px;
+  border-radius:10px;border:1.5px solid var(--line-strong);background:var(--paper-2);
+  color:var(--ink);cursor:pointer;transition:.18s}
+.btn:hover{border-color:var(--ink);background:var(--paper)}
+.btn.primary{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.btn.primary:hover{background:#3a3730}
+.btn.sage{background:var(--sage);color:#fff;border-color:var(--sage)}
+.btn.sage:hover{background:#3d5640}
+.btn.danger{background:var(--accent);color:#fff;border-color:var(--accent)}
+
+/* ─── HOME PAGE ─────────────────────────────────────────────── */
+.meta{display:flex;gap:28px;margin:28px 0;flex-wrap:wrap}
+.meta div{display:flex;flex-direction:column;gap:2px}
+.meta b{font-family:var(--display);font-size:26px;font-weight:600}
+.meta span{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.learn-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:24px 0 32px}
+.learn-card{border:1px solid var(--line);border-radius:14px;padding:20px;background:var(--paper-2)}
+.lc-ic{font-size:26px;margin-bottom:10px}
+.learn-card h3{font-family:var(--display);font-size:17px;font-weight:600;margin-bottom:5px}
+.learn-card p{font-size:13.5px;color:var(--muted)}
+.how{display:flex;flex-direction:column;gap:12px;margin:18px 0 28px}
+.how-step{display:flex;align-items:flex-start;gap:14px;padding:14px 18px;
+  border:1px solid var(--line);border-radius:12px;background:var(--paper-2)}
+.how-step .n{width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--paper);
+  display:grid;place-items:center;font-family:var(--display);font-size:14px;font-weight:600;flex-shrink:0}
+.how-step p{font-size:14px;color:var(--muted)}
+
+/* ─── NOTION WHAT IS ────────────────────────────────────────── */
+.notion-intro{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:24px 0}
+.ni-card{border:1px solid var(--line);border-radius:14px;padding:18px;background:var(--paper-2)}
+.ni-ic{font-size:28px;margin-bottom:10px}
+.ni-card h3{font-size:14.5px;font-weight:600;margin-bottom:6px}
+.ni-card p{font-size:13px;color:var(--muted);line-height:1.5}
+.notion-vs{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid var(--line);
+  border-radius:14px;overflow:hidden;margin:20px 0}
+.vs-col{padding:18px}
+.vs-col:first-child{border-right:1px solid var(--line)}
+.vs-col .vc-h{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--faint);margin-bottom:12px}
+.vs-col ul{list-style:none;display:flex;flex-direction:column;gap:8px}
+.vs-col ul li{font-size:13.5px;display:flex;align-items:flex-start;gap:7px}
+.vs-col ul li::before{content:"";width:6px;height:6px;border-radius:50%;margin-top:6px;flex-shrink:0}
+.vs-col.old ul li::before{background:var(--faint)}
+.vs-col.new ul li::before{background:var(--sage)}
+
+/* ─── MOCK DIAGRAMS ─────────────────────────────────────────── */
+.mock{border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:26px 0;background:var(--paper-2)}
+.mock-bar{display:flex;align-items:center;gap:5px;padding:9px 14px;border-bottom:1px solid var(--line);background:rgba(34,32,28,.03)}
+.mock-bar i{width:10px;height:10px;border-radius:50%;background:var(--line-strong)}
+.mock-bar i:nth-child(1){background:#fc5c57}.mock-bar i:nth-child(2){background:#febc2e}.mock-bar i:nth-child(3){background:#28c840}
+.mock-bar span{margin-left:8px;font-size:11.5px;color:var(--faint);font-family:var(--mono)}
+.mock-body{display:grid;grid-template-columns:180px 1fr}
+.mock-side{border-right:1px solid var(--line);padding:12px;background:rgba(34,32,28,.02)}
+.mock-search{display:flex;justify-content:space-between;align-items:center;font-size:11.5px;color:var(--faint);
+  padding:7px 9px;border:1px solid var(--line);border-radius:6px;margin-bottom:10px;cursor:pointer}
+.mock-search kbd{font-family:var(--mono);font-size:10px;background:var(--line);padding:2px 4px;border-radius:3px}
+.sec{font-size:10px;text-transform:uppercase;letter-spacing:.12em;color:var(--faint);padding:4px 6px;font-weight:700}
+.it{font-size:12px;padding:5px 8px;border-radius:6px;cursor:pointer;color:var(--muted)}
+.it.on{background:var(--ink);color:var(--paper)}
+.it.sub{padding-left:22px}
+.mock-main{padding:16px}
+.mock-pad{padding:16px}
+.mock-cap{padding:8px 14px;font-size:12px;color:var(--faint);border-top:1px solid var(--line);font-style:italic;background:rgba(34,32,28,.02)}
+.mock-slash{font-family:var(--mono);font-size:14px;color:var(--ink);padding:8px 4px;border-bottom:1px solid var(--line);margin-bottom:8px}
+.mock-menu{border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--paper-2);box-shadow:var(--shadow)}
+.mh{font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--faint);padding:8px 10px;font-weight:700;border-bottom:1px solid var(--line)}
+.mi{padding:8px 10px;font-size:12.5px;color:var(--muted);display:flex;gap:8px}
+.mi.on{background:rgba(34,32,28,.06);color:var(--ink)}
+.mock-tabs{display:flex;gap:0;border-bottom:1px solid var(--line);margin-bottom:10px}
+.mock-tabs span{padding:6px 12px;font-size:12px;color:var(--faint);border-bottom:2px solid transparent;cursor:pointer}
+.mock-tabs span.on{color:var(--ink);border-bottom-color:var(--ink);font-weight:600}
+.mock-table{width:100%;border-collapse:collapse;font-size:12.5px}
+.mock-table th{text-align:left;padding:6px 10px;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--faint);border-bottom:1px solid var(--line);font-weight:700}
+.mock-table td{padding:7px 10px;border-bottom:1px solid var(--line);color:var(--muted)}
+.tag{font-size:11px;padding:2px 8px;border-radius:20px;font-weight:600}
+.tag.o{background:#FEF3C7;color:#92400E}.tag.g{background:var(--sage-soft);color:var(--sage)}.tag.b{background:#DBEAFE;color:#1E40AF}
+.rel{display:flex;align-items:center;gap:8px}
+.tbl{flex:1;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.tt{font-size:10.5px;font-weight:700;padding:7px 10px;background:rgba(34,32,28,.04);border-bottom:1px solid var(--line);text-transform:uppercase;letter-spacing:.08em;color:var(--faint)}
+.rw{font-size:12px;padding:6px 10px;border-bottom:1px solid var(--line);color:var(--muted)}
+.rw:last-child{border-bottom:none}
+.link{display:flex;flex-direction:column;align-items:center;gap:4px}
+.ln{width:2px;height:30px;background:var(--line-strong)}
+.link small{font-size:10px;color:var(--faint);white-space:nowrap}
+.kan{display:flex;gap:8px}
+.col{flex:1;background:rgba(34,32,28,.03);border-radius:8px;padding:8px}
+.ch{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--faint);margin-bottom:8px}
+.card{background:var(--paper-2);border:1px solid var(--line);border-radius:6px;padding:7px 9px;font-size:12px;color:var(--muted);margin-bottom:6px}
+.flow{display:flex;flex-direction:column;align-items:center;gap:0}
+.node{border:1.5px solid var(--line-strong);border-radius:10px;padding:12px 16px;width:100%;background:var(--paper-2)}
+.lab{font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--faint);font-weight:700;margin-bottom:4px}
+.val{font-size:13.5px;font-weight:500}
+.val small{display:block;font-size:11.5px;color:var(--muted);margin-top:3px;font-weight:400}
+.arr{width:2px;height:20px;background:var(--line-strong);margin:0 auto}
+
+/* ─── QUIZ ────────────────────────────────────────────────── */
+.locked-note{background:var(--accent-soft);border:1px solid rgba(200,85,47,.3);border-radius:12px;
+  padding:16px 20px;font-size:14.5px;color:#7a3a22;margin:24px 0}
+.q{border:1px solid var(--line);border-radius:14px;padding:22px;margin-bottom:16px;background:var(--paper-2)}
+.qn{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);font-weight:700;margin-bottom:8px}
+.qt{font-size:16px;font-weight:600;margin-bottom:14px;line-height:1.4}
+.opt{display:flex;align-items:flex-start;gap:10px;padding:10px 14px;border:1.5px solid var(--line);
+  border-radius:9px;margin-bottom:8px;cursor:pointer;transition:.2s;font-size:14.5px}
+.opt:hover{border-color:var(--ink);background:rgba(34,32,28,.03)}
+.opt.sel{border-color:var(--ink);background:rgba(34,32,28,.06)}
+.opt.correct{border-color:var(--sage);background:var(--sage-soft)}
+.opt.wrong{border-color:var(--accent);background:var(--accent-soft)}
+.dot{width:16px;height:16px;border-radius:50%;border:1.6px solid var(--line-strong);flex-shrink:0;margin-top:1px;transition:.2s}
+.opt.sel .dot{background:var(--ink);border-color:var(--ink)}
+.q.locked .opt{cursor:default}
+.qexp{font-size:13px;color:var(--muted);padding:10px 14px;background:rgba(34,32,28,.04);
+  border-radius:8px;margin-top:10px;display:none;border-left:3px solid var(--sage)}
+.qexp.show{display:block}
+.result{border-radius:16px;padding:24px;margin-bottom:28px;display:none;text-align:center}
+.result.show{display:block}
+.result.pass{background:var(--sage-soft);border:1.5px solid var(--sage)}
+.result.fail{background:var(--accent-soft);border:1.5px solid var(--accent)}
+.score{font-family:var(--display);font-size:44px;font-weight:600;line-height:1}
+.msg{font-size:15px;margin-top:10px;color:var(--muted)}
+
+/* ─── CERTIFICATE ─────────────────────────────────────────── */
+.cert{border:1px solid var(--line);border-radius:20px;padding:48px;text-align:center;
+  background:var(--paper-2);margin-bottom:28px;position:relative;overflow:hidden}
+.cert::before{content:"";position:absolute;inset:0;
+  background:radial-gradient(circle at 50% 0%, rgba(200,85,47,.06) 0%, transparent 70%)}
+.seal{font-size:54px;margin-bottom:18px;display:block}
+.ce{font-size:11.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--faint);font-weight:700;margin-bottom:12px}
+.cert h2{justify-content:center;font-size:28px}
+.nm{font-family:var(--display);font-size:32px;font-weight:500;font-style:italic;
+  color:var(--accent);margin:12px 0;min-height:40px}
+.cert .sub{font-size:14.5px;color:var(--muted);max-width:50ch;margin:0 auto}
+input#nameInput{font-family:var(--body);font-size:20px;border:none;border-bottom:2px solid var(--line-strong);
+  background:transparent;text-align:center;padding:8px 16px;width:280px;outline:none;color:var(--ink);margin:8px 0}
+input#nameInput:focus{border-bottom-color:var(--accent)}
+
+/* ─── ONBOARDING MODAL ─────────────────────────────────────── */
+.modal-overlay{position:fixed;inset:0;background:rgba(34,32,28,.45);backdrop-filter:blur(4px);
+  z-index:100;display:flex;align-items:center;justify-content:center;padding:20px}
+.modal-overlay.hidden{display:none}
+.modal{background:var(--paper-2);border-radius:20px;padding:40px;max-width:520px;width:100%;
+  box-shadow:0 24px 80px rgba(34,32,28,.2);position:relative;animation:fade .3s ease}
+.modal h2{font-family:var(--display);font-size:24px;font-weight:600;margin-bottom:6px;display:block}
+.modal .sub{font-size:14px;color:var(--muted);margin-bottom:28px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.form-group{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.form-group label{font-size:12.5px;font-weight:600;color:var(--muted);letter-spacing:.04em}
+.form-group input,.form-group select{font-family:var(--body);font-size:14.5px;padding:11px 14px;
+  border:1.5px solid var(--line-strong);border-radius:10px;background:var(--paper);
+  color:var(--ink);outline:none;transition:.2s;width:100%}
+.form-group input:focus,.form-group select:focus{border-color:var(--ink)}
+.form-group .hint{font-size:12px;color:var(--faint)}
+.niveau-stars{display:flex;gap:8px;margin-top:4px}
+.star-btn{width:38px;height:38px;border-radius:8px;border:1.5px solid var(--line-strong);
+  background:none;cursor:pointer;font-size:18px;transition:.2s;display:grid;place-items:center}
+.star-btn.active{background:var(--ink);border-color:var(--ink)}
+.modal-error{font-size:13px;color:var(--accent);margin-bottom:10px;display:none}
+.modal-error.show{display:block}
+.loading-spinner{display:inline-block;width:16px;height:16px;border:2px solid rgba(255,255,255,.4);
+  border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;vertical-align:middle;margin-right:8px}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ─── SETUP SCREEN ────────────────────────────────────────── */
+.setup-steps{display:flex;flex-direction:column;gap:14px;margin:28px 0}
+.setup-step{display:flex;gap:16px;padding:20px;border:1px solid var(--line);border-radius:14px;background:var(--paper-2);align-items:flex-start}
+.setup-step.highlight{border-color:var(--accent);background:var(--accent-soft)}
+.setup-step.done-step{border-color:var(--sage);background:var(--sage-soft)}
+.step-num{width:32px;height:32px;border-radius:50%;background:var(--ink);color:var(--paper);
+  display:grid;place-items:center;font-family:var(--display);font-size:15px;font-weight:600;flex-shrink:0;margin-top:1px}
+.setup-step.highlight .step-num{background:var(--accent)}
+.step-body{flex:1}
+.step-body b{display:block;font-size:15px;font-weight:600;margin-bottom:4px}
+.step-body p{font-size:14px;color:var(--muted);line-height:1.5}
+.step-body .step-detail{margin-top:10px;padding:12px 14px;background:var(--paper);border-radius:9px;
+  border:1px solid var(--line);font-size:13.5px;color:var(--muted);line-height:1.6}
+.copy-email{display:inline-flex;align-items:center;gap:7px;background:var(--ink);color:var(--paper);
+  border:none;border-radius:8px;padding:7px 14px;font-family:var(--mono);font-size:13px;cursor:pointer;
+  transition:.2s;margin-top:10px;font-weight:500}
+.copy-email:hover{background:#3a3730}
+.copy-email.copied{background:var(--sage)}
+.setup-confirm{border:1.5px dashed var(--line-strong);border-radius:14px;padding:20px 22px;margin-top:6px;
+  display:flex;align-items:center;gap:14px;cursor:pointer;transition:.2s}
+.setup-confirm:hover{border-color:var(--sage);background:var(--sage-soft)}
+.setup-confirm.checked{border-style:solid;border-color:var(--sage);background:var(--sage-soft)}
+.setup-confirm .sc-box{width:22px;height:22px;border-radius:6px;border:2px solid var(--line-strong);
+  display:grid;place-items:center;flex-shrink:0;transition:.2s}
+.setup-confirm.checked .sc-box{background:var(--sage);border-color:var(--sage)}
+.setup-confirm .sc-box svg{opacity:0;width:12px;height:12px;stroke:#fff;stroke-width:3;fill:none}
+.setup-confirm.checked .sc-box svg{opacity:1}
+.setup-confirm span{font-size:14.5px;font-weight:500}
+
+/* ─── COMPLETE MODAL ──────────────────────────────────────── */
+.complete-banner{background:linear-gradient(135deg,var(--sage-soft),#f0f7f0);
+  border:1.5px solid var(--sage);border-radius:16px;padding:24px 28px;margin:28px 0;text-align:center}
+.complete-banner h3{font-family:var(--display);font-size:22px;font-weight:600;color:var(--sage);margin-bottom:8px}
+.complete-banner p{font-size:14px;color:var(--muted);margin-bottom:16px}
+
+/* ─── MOBILE ─────────────────────────────────────────────── */
+.menu-btn{display:none;position:fixed;top:16px;left:16px;z-index:50;
+  width:40px;height:40px;border-radius:10px;border:1px solid var(--line-strong);
+  background:var(--paper-2);cursor:pointer;font-size:18px}
+.scrim{display:none;position:fixed;inset:0;background:rgba(34,32,28,.4);z-index:40}
+
+@media(max-width:768px){
+  .app{grid-template-columns:1fr}
+  .sidebar{position:fixed;left:0;top:0;height:100%;width:300px;z-index:45;
+    transform:translateX(-100%);transition:.3s;padding-top:60px}
+  .sidebar.open{transform:none}
+  .scrim{display:none}.scrim.show{display:block}
+  .menu-btn{display:grid;place-items:center}
+  .scroller{padding:50px 22px 80px}
+  .form-row{grid-template-columns:1fr}
+  .learn-grid{grid-template-columns:1fr}
+  .notion-intro{grid-template-columns:1fr}
+  .notion-vs{grid-template-columns:1fr}
+  .vs-col:first-child{border-right:none;border-bottom:1px solid var(--line)}
+}
+
+/* ─── EXTRA · CHAMPIONS ────────────────────────────────────── */
+.gchat-fab{position:fixed;right:22px;bottom:22px;z-index:60;display:flex;align-items:center;gap:9px;
+  background:var(--ink);color:var(--paper);text-decoration:none;padding:12px 18px;border-radius:100px;
+  box-shadow:var(--shadow);font-size:14px;font-weight:600;transition:.2s}
+.gchat-fab:hover{transform:translateY(-2px)}
+.gchat-fab .gf-ic{font-size:16px}
+.tpl-stack{display:flex;flex-direction:column;gap:10px;margin:6px 0 2px}
+@media(max-width:768px){.gchat-fab{right:14px;bottom:14px;padding:11px 15px;font-size:13px}}
+</style>
+</head>
+<body>
+
+<button class="menu-btn" id="menuBtn">☰</button>
+<div class="scrim" id="scrim"></div>
+
+<!-- Chat Champions flottant -->
+<a class="gchat-fab" id="gchatFab" href="#" target="_blank">
+  <span class="gf-ic">💬</span><span>Une question ?</span>
+</a>
+
+<!-- ─── ONBOARDING MODAL ─────────────────────────────────── -->
+<div class="modal-overlay hidden" id="modalOverlay">
+  <div class="modal">
+    <div class="eyebrow" style="margin-bottom:6px">Champions Notion 🎖️</div>
+    <h2>Avant de commencer</h2>
+    <p class="sub">Ces informations permettent à Morgane de suivre l'avancement des Champions et de préparer les créneaux d'aide de septembre.</p>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Prénom *</label>
+        <input type="text" id="inp-prenom" placeholder="Marie" autocomplete="given-name">
+      </div>
+      <div class="form-group">
+        <label>Nom *</label>
+        <input type="text" id="inp-nom" placeholder="Dupont" autocomplete="family-name">
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Adresse e-mail *</label>
+      <input type="email" id="inp-email" placeholder="marie.dupont@nutripure.fr" autocomplete="email">
+    </div>
+    <div class="form-group">
+      <label>Ton service / équipe *</label>
+      <p class="hint" style="margin-bottom:8px">Le hub que tu vas construire (ex : Marketing, Studio, RH…)</p>
+      <input type="text" id="inp-service" placeholder="Marketing">
+    </div>
+    <p class="modal-error" id="modalError">Merci de remplir tous les champs obligatoires.</p>
+    <button class="btn primary" id="modalSubmit" style="width:100%;padding:14px;font-size:15px;margin-top:4px">
+      Démarrer la formation →
+    </button>
+  </div>
+</div>
+
+<!-- ─── APP ──────────────────────────────────────────────── -->
+<div class="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="mark">C</div>
+      <div>
+        <div class="t1">Champions Notion</div>
+        <div class="t2">Nutripure</div>
+      </div>
+    </div>
+    <div class="progress-card">
+      <div class="ring">
+        <svg width="64" height="64" viewBox="0 0 64 64">
+          <circle cx="32" cy="32" r="27" fill="none" stroke="var(--line)" stroke-width="5"/>
+          <circle id="ringFg" cx="32" cy="32" r="27" fill="none" stroke="var(--sage)" stroke-width="5"
+            stroke-linecap="round" stroke-dasharray="169.6" stroke-dashoffset="169.6" style="transition:.6s"/>
+        </svg>
+        <div class="pct"><span id="pctTxt">0%</span></div>
+      </div>
+      <div class="lbl">
+        <b id="stepTxt">0 / 12 étapes</b>
+        Progression suivie
+      </div>
+    </div>
+
+    <a class="notion-link-sidebar visible" href="https://app.notion.com/p/WIP-QG-Nutripure-397fb2f0716b80939172e6754fd3a53c" target="_blank">
+      <span class="nl-ic">🏠</span>
+      <div class="nl-txt"><b>QG Nutripure</b>Le point d'entrée général</div>
+    </a>
+    <a class="notion-link-sidebar visible" id="gchatSidebar" href="#" target="_blank">
+      <span class="nl-ic">💬</span>
+      <div class="nl-txt"><b>Chat Champions</b>Poser une question</div>
+    </a>
+
+    <nav class="nav" id="nav"></nav>
+    <button class="reset" id="resetBtn">↺ Réinitialiser la progression</button>
+  </aside>
+
+  <main class="main">
+    <div class="scroller">
+      <div id="content"></div>
+    </div>
+  </main>
+</div>
+
+<script>
+/* ═══════════════════════════════ CONFIG ═══════════════════════════════ */
+const NOTION_FN = "/.netlify/functions/notion";
+const GCHAT_URL = "https://chat.google.com/room/AAQA3MZiwWI?cls=7";
+const TPL = {
+  hub:"https://app.notion.com/p/Mod-le-de-Hub-d-quipe-3acfb2f0716b80b9a942f472c0dd35db?source=copy_link",
+  cockpitManager:"https://app.notion.com/p/Template-Cockpit-Manager-3acfb2f0716b8056aff0cf89ec5744fb?source=copy_link",
+  cockpitCollab:"https://app.notion.com/p/Template-Cockpit-Collaborateur-3acfb2f0716b80f78f0dd4f5a08bf318?source=copy_link",
+  qg:"https://app.notion.com/p/WIP-QG-Nutripure-397fb2f0716b80939172e6754fd3a53c",
+  wiki:"https://app.notion.com/p/344fb2f0716b80a08bfbe4315ce9c753"
+};
+document.getElementById("gchatFab").href=GCHAT_URL;
+document.getElementById("gchatSidebar").href=GCHAT_URL;
+
+/* ═══════════════════════════════ CURRICULUM ═══════════════════════════ */
+const MODULES = [
+{id:"m1",titre:"Module 1 · Devenir Champion",short:"M1",lecons:[
+  {id:"1.1",ic:"🎖️",titre:"Ton rôle de Champion",
+   intro:"Tu es le garant de la bonne tenue du Hub de ton équipe. Concrètement : tu réponds aux questions Notion de ton équipe, tu maintiens le hub propre par un nettoyage régulier, et tu es force de proposition pour le faire évoluer et le rendre aussi performant que possible.",
+   points:[
+     "<b>Garant du hub</b> : répondre aux questions de ton équipe, le maintenir propre, le faire évoluer.",
+     "<b>Une vraie montée en compétence</b> : mieux maîtriser Notion, c'est mieux comprendre l'organisation interne et savoir gérer la connaissance de ton équipe.",
+     "<b>Des projets transverses</b> : les Champions se coordonnent entre services pour garantir la cohérence sur Notion.",
+     "<b>Le temps à y consacrer</b> : environ 30 min par mois de maintenance, pilotées depuis la page « État du Hub » (module 3)."
+   ],
+   tip:"Tu n'es pas seul(e) : tu as ce parcours, le chat Champions pour tes questions, et Morgane revient du 7 au 10 septembre pour débloquer les points techniques. Pense à réserver ton créneau de 30 min dans son agenda.",
+   exTitre:"Prends la mesure de ton rôle",
+   exSteps:["Repère ton service dans la liste des Champions Notion","Identifie les 2-3 personnes de ton équipe qui te solliciteront le plus","Garde l'objectif en tête : un hub où ton équipe trouve l'info sans avoir à te demander"],
+   ex:"J'ai compris mon rôle de Champion."
+  },
+  {id:"1.2",ic:"🧭",titre:"Découvrir le modèle de Hub",
+   intro:"Avant de construire, découvre le modèle de Hub d'équipe : c'est le template que tu vas dupliquer. Sa page d'accueil s'organise en 5 encadrés, chacun avec un rôle précis.",
+   points:[
+     "<b>Raccourcis</b> : les actions rapides pour créer une tâche, une réunion ou un projet en un clic.",
+     "<b>Notre Mission</b> : ton équipe, ses membres et leurs rôles.",
+     "<b>Navigation</b> : l'accès à tous les projets et tâches de l'équipe, la page « Nos réunions », et la page « État du Hub » (maintenance).",
+     "<b>Process</b> : tous les processus que ton équipe doit respecter et suivre.",
+     "<b>Sprints</b> : le résumé des derniers sprints d'équipe."
+   ],
+   links:[{k:"hub",label:"Modèle de Hub d'équipe",sub:"Ouvrir pour explorer →"}],
+   tip:"Prends 5 minutes pour cliquer dans chaque encadré avant de dupliquer. Tu construiras beaucoup plus vite si tu sais déjà à quoi ressemble le résultat.",
+   exTitre:"Explore le modèle de Hub",
+   exSteps:["Ouvre le modèle de Hub d'équipe","Repère les 5 encadrés : Raccourcis, Notre Mission, Navigation, Process, Sprints","Dans Navigation, ouvre « Nos projets et Tâches », « Nos réunions » et « État du Hub »"],
+   ex:"J'ai exploré le modèle de Hub."
+  },
+  {id:"1.3",ic:"🎨",titre:"Atelier · Duplique et personnalise ton hub",
+   intro:"À toi de jouer. Tu vas dupliquer le modèle dans ton espace et l'habiller aux couleurs de ton département, pour que ton équipe repère son hub d'un coup d'œil.",
+   points:[
+     "Duplique le modèle de Hub d'équipe dans ton espace, puis <b>renomme-le</b> au nom de ton équipe.",
+     "Change la couleur des icônes avec celle de <b>ton département</b>.",
+     "Les icônes à modifier : l'icône du <b>hub</b>, les pages <b>« Nos projets et Tâches »</b>, <b>« Nos réunions »</b>, <b>« État du hub »</b>, et l'encadré <b>« Notre Mission »</b>."
+   ],
+   links:[{k:"hub",label:"Modèle de Hub d'équipe",sub:"Ouvrir puis « Dupliquer » ↗"}],
+   tip:"Pour changer une icône : clique dessus → onglet couleur. Garde une seule couleur de département sur tout le hub, c'est ce qui le rend lisible.",
+   exTitre:"Duplique et renomme",
+   exSteps:["Ouvre le modèle et clique sur « Dupliquer » en haut à droite","Renomme le hub au nom de ton équipe","Change la couleur des 5 icônes indiquées avec celle de ton département"],
+   ex:"Mon hub est dupliqué et personnalisé."
+  },
+  {id:"1.4",ic:"🎛️",titre:"Atelier · Crée ton Cockpit personnel",
+   intro:"Ton cockpit, c'est ton espace perso : tes tâches, tes réunions, tes 1to1. Selon ton poste, tu dupliques l'un des deux modèles, puis tu le personnalises.",
+   points:[
+     "<b>Manager</b> : si tu encadres une équipe (inclut la BDD 1to1 et les ressources managers).",
+     "<b>Collaborateur</b> : pour un usage individuel.",
+     "Duplique le bon modèle, puis <b>renomme-le à ton nom</b>.",
+     "Suis les <b>instructions en rouge</b> à l'intérieur du cockpit pour le personnaliser, puis supprime-les."
+   ],
+   links:[{k:"cockpitManager",label:"Cockpit — Manager",sub:"Si tu encadres une équipe ↗"},{k:"cockpitCollab",label:"Cockpit — Collaborateur",sub:"Pour un usage individuel ↗"}],
+   tip:"Les écritures en rouge sont tes consignes de personnalisation. Une fois ton cockpit réglé, supprime-les pour un rendu propre.",
+   exTitre:"Installe ton cockpit",
+   exSteps:["Choisis ton modèle : Manager ou Collaborateur","Duplique-le et renomme-le à ton nom","Suis les instructions en rouge pour le personnaliser"],
+   ex:"Mon cockpit perso est installé."
+  }
+]},
+{id:"m2",titre:"Module 2 · Configurer ton hub",short:"M2",lecons:[
+  {id:"2.1",ic:"🎯",titre:"L'encadré « Notre Mission »",
+   intro:"Objectif du module : un espace qui te ressemble et où ton équipe retrouve facilement l'info. On commence par l'encadré Notre Mission, qui présente ton équipe.",
+   points:[
+     "Modifie le <b>titre</b> de ta Mission et ajoute les <b>missions clés</b>.",
+     "Dans la vue « Notre équipe », modifie le filtre <b>« Service »</b> et sélectionne le tien.",
+     "Si ton équipe compte <b>plus de 10 personnes</b> : Paramètres → Disposition → passe « Par défaut » à 25 ou plus."
+   ],
+   tip:"Le filtre Service est la clé de tout le hub : bien réglé, chaque vue n'affiche que ce qui concerne ton équipe. Mal réglé, ton équipe voit les données d'un autre service.",
+   exTitre:"Configure Notre Mission",
+   exSteps:["Modifie le titre et ajoute les missions clés","Règle le filtre Service sur le tien dans la vue « Notre équipe »","Si + de 10 personnes : Paramètres → Disposition → 25+"],
+   ex:"Encadré Notre Mission configuré."
+  },
+  {id:"2.2",ic:"📋",titre:"L'encadré « Process »",
+   intro:"L'encadré Process référence tous les processus que ton équipe doit suivre. Il n'y a qu'un filtre à régler.",
+   points:[
+     "Modifie le filtre <b>« Team »</b> et sélectionne la tienne.",
+     "Pour accéder aux filtres : bouton <b>Paramètres</b> de la vue → <b>Filtrer</b>."
+   ],
+   tip:"Même logique que partout : le contenu est commun, seule ta vue filtrée change. Tu ne dupliques jamais la base, tu filtres.",
+   exTitre:"Configure Process",
+   exSteps:["Ouvre les paramètres de la vue Process → Filtrer","Règle le filtre Team sur la tienne"],
+   ex:"Encadré Process configuré."
+  },
+  {id:"2.3",ic:"⚡",titre:"L'encadré « Sprints »",
+   intro:"L'encadré Sprints résume les derniers sprints de ton équipe. Deux filtres à régler.",
+   points:[
+     "Modifie les filtres <b>« Département »</b> et <b>« Service »</b> et sélectionne les tiens."
+   ],
+   tip:"Vérifie les deux filtres : Département ET Service. Il suffit d'en oublier un pour que l'encadré affiche des sprints qui ne sont pas les tiens.",
+   exTitre:"Configure Sprints",
+   exSteps:["Ouvre les filtres de l'encadré Sprints","Règle Département et Service sur les tiens"],
+   ex:"Encadré Sprints configuré."
+  },
+  {id:"2.4",ic:"🗂️",titre:"L'encadré « Navigation »",
+   intro:"Le plus important, et le plus piège : les vues Projets, Tâches et Réunions. Le filtre Service doit être réglé dans TOUTES les vues, une par une.",
+   points:[
+     "Page <b>« Nos projets et Tâches »</b> : modifie le filtre Service dans <b>toutes les vues</b> des encadrés Projets ET Tâches.",
+     "Page <b>« Nos Réunions »</b> : modifie le filtre Service dans <b>toutes les vues</b>, plus le filtre <b>Département</b> sur la vue « Tous nos CR ».",
+     "Tu peux ensuite ajouter des <b>liens vers des ressources</b> ou de nouvelles pages utiles à ton équipe."
+   ],
+   tip:"« Toutes les vues » veut vraiment dire toutes. Si une seule garde le mauvais filtre, ton équipe verra les données d'un autre service. Passe-les une par une, c'est l'erreur n°1 à cette étape.",
+   exTitre:"Configure Navigation",
+   exSteps:["Nos projets et Tâches : filtre Service dans toutes les vues Projets et Tâches","Nos Réunions : filtre Service partout + filtre Département sur « Tous nos CR »","Ajoute si besoin des liens ou pages utiles à ton équipe"],
+   ex:"Encadré Navigation configuré."
+  }
+]},
+{id:"m3",titre:"Module 3 · Tenir & déployer",short:"M3",lecons:[
+  {id:"3.1",ic:"🧹",titre:"Le cadre du rôle : « État du Hub »",
+   intro:"Un hub utile est un hub tenu. Compte environ 30 min par mois. Tout se pilote depuis une seule page : « État du Hub ».",
+   points:[
+     "Sur la page « État du Hub », clique sur <b>« Nouvel Audit »</b> : une checklist se crée pour faire le tour de ton hub.",
+     "Cette checklist te guide sur tous les points à vérifier chaque mois.",
+     "L'objectif : garder le hub propre, à jour, sans accès obsolètes ni doublons."
+   ],
+   tip:"Bloque 30 min récurrentes dans ton agenda, une fois par mois. Un hub qu'on ne nettoie pas redevient exactement le bazar qu'on cherche à quitter.",
+   exTitre:"Repère ta page État du Hub",
+   exSteps:["Ouvre la page « État du Hub » dans ton hub","Repère le bouton « Nouvel Audit »","Bloque 30 min mensuelles dans ton agenda"],
+   ex:"J'ai repéré État du Hub et bloqué mon créneau."
+  },
+  {id:"3.2",ic:"✅",titre:"Atelier · Ton premier audit",
+   intro:"Lance ton premier audit maintenant, pour prendre le réflexe. Clique sur « Nouvel Audit » : la checklist ci-dessous se génère automatiquement.",
+   points:[
+     "<b>Champion Notion</b> : le mettre à jour s'il a changé.",
+     "<b>Agents IA</b> : vérifier ceux liés au hub et leurs paramètres.",
+     "<b>Paramètres & automatisations</b> : revoir les boutons et process métiers rattachés.",
+     "<b>Bases de données liées</b> : s'assurer qu'elles sont listées et toujours pertinentes.",
+     "<b>Invités / guests</b> : retirer les accès qui ne servent plus.",
+     "<b>Règles de partage</b> : vérifier qu'elles sont toujours d'actualité.",
+     "<b>Archivage</b> : sortir du hub actif ce qui n'est plus d'actualité (page Archives).",
+     "<b>Tâches & projets</b> : passer en « Terminé » ce qui l'est.",
+     "<b>Idées v2 / v3</b> : consigner les améliorations à venir."
+   ],
+   tip:"Le premier audit prend un peu de temps parce que tu découvres. Les suivants tiennent en 30 min. Ne cherche pas la perfection : traite ce que tu peux, note le reste.",
+   exTitre:"Réalise ton premier audit",
+   exSteps:["Sur « État du Hub », clique sur « Nouvel Audit »","Parcours les 9 points de la checklist","Traite ce qui peut l'être dès maintenant, note le reste en idées v2/v3"],
+   ex:"J'ai réalisé mon premier audit."
+  },
+  {id:"3.3",ic:"🚀",titre:"Déployer les cockpits à ton équipe",
+   intro:"Dernière étape : équiper ton équipe. Chaque collaborateur doit dupliquer son propre Cockpit Collaborateur, à son nom.",
+   points:[
+     "Récupère le lien de duplication du <b>Cockpit Collaborateur</b> (bouton ci-dessous).",
+     "Partage-le à ton équipe avec un mot d'intro.",
+     "Chaque collaborateur <b>duplique</b> le modèle et le renomme à son nom.",
+     "Tu es leur <b>point de contact</b> pour les premières questions."
+   ],
+   links:[{k:"cockpitCollab",label:"Cockpit — Collaborateur",sub:"Le lien à partager à ton équipe ↗"}],
+   tip:"Ne duplique pas les cockpits à leur place : c'est en le faisant eux-mêmes qu'ils se l'approprient. Ton rôle est de débloquer, pas de faire à la place.",
+   exTitre:"Déploie à ton équipe",
+   exSteps:["Copie le lien de duplication du Cockpit Collaborateur","Envoie-le à ton équipe avec un mot d'introduction","Assure-toi que chacun l'a dupliqué et renommé à son nom"],
+   ex:"J'ai déployé les cockpits à mon équipe."
+  }
+]}
+];
+
+const QUIZ=[
+{q:"Quel est le rôle principal du Champion Notion ?",opts:["Créer tous les contenus à la place de l'équipe","Être le garant de la bonne tenue du hub de son équipe","Gérer les droits admin de tout Notion","Valider les congés de l'équipe"],bonne:1,exp:"Le Champion garantit la tenue du hub : répondre aux questions, maintenir propre, faire évoluer."},
+{q:"Combien de temps prévoir pour la maintenance mensuelle du hub ?",opts:["2 heures par semaine","Une journée par mois","Environ 30 min par mois","Aucun, c'est automatique"],bonne:2,exp:"Environ 30 min par mois, pilotées depuis la page « État du Hub »."},
+{q:"Depuis quelle page pilote-t-on la maintenance du hub ?",opts:["La page Sprints","La page « État du Hub »","Le QG Nutripure","Le cockpit personnel"],bonne:1,exp:"Tout se pilote depuis « État du Hub », via le bouton « Nouvel Audit »."},
+{q:"Quand tu configures les vues du hub, le filtre Service doit être réglé…",opts:["Dans la première vue seulement","Une seule fois pour tout le hub","Dans toutes les vues, une par une","Uniquement dans l'encadré Sprints"],bonne:2,exp:"C'est l'erreur n°1 : le filtre Service se règle dans toutes les vues, sinon l'équipe voit les données d'un autre service."},
+{q:"Pour équiper ton équipe, tu…",opts:["Duplique un cockpit pour chaque personne toi-même","Partages le lien de duplication du Cockpit Collaborateur pour que chacun le duplique","Donnes accès à ton propre cockpit","Crées un cockpit unique partagé par toute l'équipe"],bonne:1,exp:"Chaque collaborateur duplique son propre Cockpit Collaborateur à partir du lien que tu partages."}
+];
+
+const MOCKS={};
+const PASS=4;
+const LECONS=MODULES.flatMap(m=>m.lecons);
+const TOTAL=LECONS.length+1; // leçons + validation
+
+/* ═══════════════════════════════ STATE ════════════════════════════════ */
+const KEY="champions_notion_v1";
+let state={done:{},quizBest:0,quizPassed:false,registered:false,setupDone:false,prenom:"",nom:"",nomComplet:"",service:"",championId:""};
+function loadState(){try{const s=localStorage.getItem(KEY);if(s)state=Object.assign(state,JSON.parse(s));}catch(e){}}
+function saveState(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+let current="home";
+
+function unitsDone(){let n=LECONS.filter(l=>state.done[l.id]).length;if(state.quizPassed)n++;return n;}
+function allLessonsDone(){return LECONS.every(l=>state.done[l.id]);}
+function isComplete(){return allLessonsDone()&&state.quizPassed;}
+
+/* ═══════════════════════════════ NOTION ═══════════════════════════════ */
+async function callNotion(action,payload){
+  const res=await fetch(NOTION_FN,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action,...payload})});
+  if(!res.ok){const err=await res.json().catch(()=>({}));throw new Error(err.error||"Erreur serveur");}
+  return res.json();
+}
+async function syncProgress(){
+  if(!state.championId)return;
+  const done=unitsDone();
+  const modulesDone=MODULES.filter(m=>m.lecons.every(l=>state.done[l.id])).map(m=>m.short).join(", ");
+  try{await callNotion("progress",{championId:state.championId,etapesDone:done,etapesTotal:TOTAL,pct:Math.round(done/TOTAL*100),modules:modulesDone,termine:isComplete()});}
+  catch(e){console.warn("Sync progression:",e);}
+}
+
+/* ═══════════════════════════════ MODAL ════════════════════════════════ */
+function initModal(){document.getElementById("modalSubmit").addEventListener("click",submitModal);}
+async function submitModal(){
+  const capitalize=s=>s.split(" ").map(w=>w.charAt(0).toUpperCase()+w.slice(1).toLowerCase()).join(" ");
+  const prenom=capitalize(document.getElementById("inp-prenom").value.trim());
+  const nom=capitalize(document.getElementById("inp-nom").value.trim());
+  const email=document.getElementById("inp-email").value.trim();
+  const service=document.getElementById("inp-service").value.trim();
+  const errEl=document.getElementById("modalError");
+  if(!prenom||!nom||!email||!service){errEl.textContent="Merci de remplir tous les champs obligatoires.";errEl.classList.add("show");return;}
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){errEl.textContent="L'adresse e-mail ne semble pas valide.";errEl.classList.add("show");return;}
+  errEl.classList.remove("show");
+  const btn=document.getElementById("modalSubmit");
+  btn.innerHTML=`<span class="loading-spinner"></span>Enregistrement…`;btn.disabled=true;
+  try{
+    const result=await callNotion("register",{prenom,nom,email,service});
+    state.registered=true;state.prenom=prenom;state.nom=nom;state.service=service;
+    state.nomComplet=result.nomComplet||`${prenom} ${nom}`;state.championId=result.championId||"";
+    saveState();
+    document.getElementById("modalOverlay").classList.add("hidden");
+    current="setup";render();
+  }catch(err){
+    errEl.textContent="Erreur lors de l'enregistrement. Réessaie dans quelques secondes.";errEl.classList.add("show");
+    btn.innerHTML="Démarrer la formation →";btn.disabled=false;
+  }
+}
+
+/* ═══════════════════════════════ HELPERS ══════════════════════════════ */
+function tplButton(k,label,sub){
+  const url=TPL[k]||"#";
+  return `<a href="${url}" target="_blank" class="notion-exercise-link visible" style="margin-top:10px">
+    <span class="nel-ic">📄</span>
+    <div class="nel-body"><b>${label}</b><small>${sub||"Ouvrir dans Notion →"}</small></div>
+    <span style="margin-left:auto;font-size:18px">↗</span></a>`;
+}
+
+/* ═══════════════════════════════ PROGRESS / NAV ═══════════════════════ */
+function updateProgress(){
+  const n=unitsDone();const circ=2*Math.PI*27;
+  document.getElementById("ringFg").style.strokeDashoffset=circ*(1-n/TOTAL);
+  document.getElementById("pctTxt").textContent=Math.round(n/TOTAL*100)+"%";
+  document.getElementById("stepTxt").textContent=n+" / "+TOTAL+" étapes";
+}
+function renderNav(){
+  const nav=document.getElementById("nav");let h="";
+  MODULES.forEach(m=>{
+    h+=`<div class="nav-group"><div class="gh">${m.titre}</div>`;
+    m.lecons.forEach(l=>{
+      const done=state.done[l.id]?"done":"";const act=current===l.id?"active":"";
+      h+=`<button class="nav-item ${done} ${act}" data-go="${l.id}">
+        <span class="tick"><svg viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg></span>
+        <span>${l.ic} ${l.titre}</span></button>`;
+    });
+    h+=`</div>`;
+  });
+  const qd=state.quizPassed?"done":"";const qa=current==="quiz"?"active":"";
+  h+=`<div class="nav-group"><div class="gh">Validation</div>
+    <button class="nav-item ${qd} ${qa}" data-go="quiz">
+      <span class="tick"><svg viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg></span>
+      <span>🎯 Validation des acquis</span></button>`;
+  if(isComplete()){
+    const ca=current==="cert"?"active":"";
+    h+=`<button class="nav-item done ${ca}" data-go="cert">
+      <span class="tick"><svg viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg></span>
+      <span>🏅 Mon attestation</span></button>`;
+  }
+  h+=`</div>`;nav.innerHTML=h;
+  nav.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));
+}
+function go(id){current=id;closeMenu();render();window.scrollTo(0,0);document.querySelector('.main').scrollTo(0,0);}
+function lessonNav(id){
+  const idx=LECONS.findIndex(l=>l.id===id);
+  const prev=idx>0?LECONS[idx-1].id:"home";
+  const next=idx<LECONS.length-1?LECONS[idx+1].id:"quiz";
+  const prevLbl=idx>0?"Précédent":"Accueil";
+  const nextLbl=idx<LECONS.length-1?"Leçon suivante":"Passer à la validation";
+  return{prev,next,prevLbl,nextLbl};
+}
+function render(){
+  renderNav();const c=document.getElementById("content");
+  if(current==="home")renderHome(c);
+  else if(current==="setup")renderSetup(c);
+  else if(current==="quiz")renderQuiz(c);
+  else if(current==="cert")renderCert(c);
+  else renderLesson(c);
+  c.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));
+  updateProgress();
+}
+
+/* ═══════════════════════════════ SETUP ════════════════════════════════ */
+function renderSetup(c){
+  c.innerHTML=`<div class="view stagger">
+    <div class="eyebrow">Bienvenue · 2 min</div>
+    <h1>Prêt(e) à monter<br>ton hub, ${state.prenom} 🎖️</h1>
+    <p class="lead">Cette formation est en autonomie. Tu avances à ton rythme d'ici mi-septembre, tu construis ton hub en suivant les modules, et Morgane revient du 7 au 10 septembre pour débloquer les points techniques.</p>
+
+    <div class="setup-steps">
+      <div class="setup-step highlight">
+        <div class="step-num">1</div>
+        <div class="step-body">
+          <b>Tes 3 modèles à dupliquer</b>
+          <p>Tu les retrouveras dans les modules concernés. Ils sont déjà accessibles :</p>
+          <div class="tpl-stack">
+            ${tplButton("hub","Modèle de Hub d'équipe","Module 1 · à dupliquer et personnaliser")}
+            ${tplButton("cockpitManager","Cockpit — Manager","Module 1 · si tu encadres une équipe")}
+            ${tplButton("cockpitCollab","Cockpit — Collaborateur","Module 1 & 3 · pour toi et ton équipe")}
+          </div>
+        </div>
+      </div>
+      <div class="setup-step">
+        <div class="step-num">2</div>
+        <div class="step-body">
+          <b>Une question ? Le chat Champions</b>
+          <p>Bloqué(e) sur une étape ? Pose ta question dans le chat Champions (bouton « Une question ? » en bas à droite), même sans réponse immédiate. Morgane et les autres Champions y répondent.</p>
+        </div>
+      </div>
+      <div class="setup-step">
+        <div class="step-num">3</div>
+        <div class="step-body">
+          <b>Réserve ton créneau de septembre</b>
+          <p>Bloque un créneau de 30 min dans l'agenda de Morgane entre le 7 et le 10 septembre : c'est le moment pour débloquer ensemble ce qui coince.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="setup-confirm ${state.setupDone?'checked':''}" id="setupConfirm" onclick="toggleSetup()">
+      <div class="sc-box"><svg viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg></div>
+      <span>C'est noté, je suis prêt(e) à commencer !</span>
+    </div>
+    <div class="nav-row" style="border-top:none;justify-content:flex-start;margin-top:8px">
+      <button class="btn primary" id="startBtn" onclick="go('home')" ${state.setupDone?'':'disabled style="opacity:.45;cursor:not-allowed"'}>Commencer la formation →</button>
+    </div>
+  </div>`;
+}
+function toggleSetup(){
+  state.setupDone=!state.setupDone;saveState();
+  const conf=document.getElementById("setupConfirm");const btn=document.getElementById("startBtn");
+  if(conf)conf.classList.toggle("checked",state.setupDone);
+  if(btn){btn.disabled=!state.setupDone;btn.style.opacity=state.setupDone?"1":"0.45";btn.style.cursor=state.setupDone?"pointer":"not-allowed";}
+}
+
+/* ═══════════════════════════════ HOME ═════════════════════════════════ */
+function renderHome(c){
+  const greet=state.prenom?`Ravi de te retrouver, ${state.prenom} 👋`:"Bienvenue, Champion 👋";
+  c.innerHTML=`<div class="view stagger">
+    <div class="eyebrow">Formation Champions Notion · ~2 h</div>
+    <h1>Monte ton hub d'équipe,<br>et deviens autonome.</h1>
+    <p class="lead">${greet} Une formation à suivre en autonomie : tu lis, tu construis ton vrai hub en parallèle, et tu repars avec un espace opérationnel pour ton équipe.</p>
+    <div class="meta">
+      <div><b>3</b><span>modules</span></div>
+      <div><b>${LECONS.length}</b><span>leçons</span></div>
+      <div><b>1</b><span>validation</span></div>
+      <div><b>~2h</b><span>au total</span></div>
+    </div>
+    <div class="learn-grid">
+      <div class="learn-card"><div class="lc-ic">🎖️</div><h3>Ton rôle</h3><p>Comprendre le rôle de Champion et découvrir le modèle de hub.</p></div>
+      <div class="learn-card"><div class="lc-ic">🎨</div><h3>Monter</h3><p>Dupliquer, personnaliser et configurer ton hub d'équipe.</p></div>
+      <div class="learn-card"><div class="lc-ic">🧹</div><h3>Tenir</h3><p>Garder le hub propre avec la routine d'audit mensuelle.</p></div>
+      <div class="learn-card"><div class="lc-ic">🚀</div><h3>Déployer</h3><p>Équiper ton équipe avec les cockpits personnels.</p></div>
+    </div>
+    <h2 style="font-size:24px;margin-top:10px">Comment ça marche</h2>
+    <div class="how">
+      <div class="how-step"><div class="n">1</div><p>Avance <b>module par module</b>. Chaque leçon explique un point, puis un <b>atelier</b> à réaliser dans ton hub.</p></div>
+      <div class="how-step"><div class="n">2</div><p>Coche chaque étape une fois faite : <b>Morgane suit ta progression</b> et voit où tu en es.</p></div>
+      <div class="how-step"><div class="n">3</div><p>Termine par la validation des acquis (${PASS}/${QUIZ.length}) pour débloquer ton <b>attestation</b>. 🏅</p></div>
+    </div>
+    <div class="nav-row" style="border-top:none;justify-content:flex-start">
+      <button class="btn primary" data-go="${LECONS[0].id}">Commencer la formation →</button>
+    </div>
+  </div>`;
+}
+
+/* ═══════════════════════════════ LESSON ═══════════════════════════════ */
+function renderLesson(c){
+  const l=LECONS.find(x=>x.id===current);
+  const mod=MODULES.find(m=>m.lecons.some(x=>x.id===current));
+  const{prev,next,prevLbl,nextLbl}=lessonNav(current);
+  const done=state.done[current]?"done":"";
+  const stepsHtml=l.exSteps?`<ul>${l.exSteps.map(s=>`<li>${s}</li>`).join("")}</ul>`:"";
+  const linksHtml=l.links?l.links.map(x=>tplButton(x.k,x.label,x.sub)).join(""):"";
+  c.innerHTML=`<div class="view stagger">
+    <div class="crumb">${mod.titre}</div>
+    <h2><span class="ic">${l.ic}</span>${l.titre}</h2>
+    <p class="lead" style="font-size:17px;margin-top:6px">${l.intro}</p>
+    <ul class="points">${l.points.map(p=>`<li>${p}</li>`).join("")}</ul>
+    ${MOCKS[current]||""}
+    <div class="tip"><span class="ti">💡</span><p>${l.tip}</p></div>
+    <div class="exercise ${done}" id="exBox">
+      <div class="xh">✍️ À toi de jouer</div>
+      <div class="xt">${l.exTitre}</div>
+      ${stepsHtml}
+      ${linksHtml}
+      <button class="check-btn" id="exBtn">
+        <span class="cb"><svg viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg></span>
+        <span id="exLbl">${done?"Fait ✓":"J'ai complété cette étape"}</span>
+      </button>
+    </div>
+    <div class="nav-row">
+      <button class="btn" data-go="${prev}">← ${prevLbl}</button>
+      <button class="btn primary" data-go="${next}">${nextLbl} →</button>
+    </div>
+  </div>`;
+  document.getElementById("exBtn").onclick=()=>{
+    state.done[current]=!state.done[current];
+    document.getElementById("exBox").classList.toggle("done",state.done[current]);
+    document.getElementById("exLbl").textContent=state.done[current]?"Fait ✓":"J'ai complété cette étape";
+    saveState();updateProgress();renderNav();syncProgress();
+  };
+}
+
+/* ═══════════════════════════════ QUIZ ═════════════════════════════════ */
+function renderQuiz(c){
+  if(!allLessonsDone()){
+    c.innerHTML=`<div class="view stagger">
+      <div class="crumb">Validation</div>
+      <h2><span class="ic">🎯</span>Validation des acquis</h2>
+      <p class="lead" style="font-size:17px">La validation se débloque une fois les ${LECONS.length} leçons terminées.</p>
+      <div class="locked-note">🔒 Encore ${LECONS.filter(l=>!state.done[l.id]).length} leçon(s) à compléter.</div>
+      <div class="nav-row"><button class="btn primary" data-go="${LECONS.find(l=>!state.done[l.id]).id}">Reprendre →</button></div>
+    </div>`;
+    c.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));return;
+  }
+  let answers={};
+  c.innerHTML=`<div class="view stagger">
+    <div class="crumb">Validation</div>
+    <h2><span class="ic">🎯</span>Validation des acquis</h2>
+    <p class="lead" style="font-size:17px">${QUIZ.length} questions · ${PASS} bonnes réponses pour décrocher ton attestation.</p>
+    <div class="result" id="result"></div>
+    <div id="quizBody">
+      ${QUIZ.map((q,i)=>`
+        <div class="q" id="q${i}">
+          <div class="qn">Question ${i+1} / ${QUIZ.length}</div>
+          <div class="qt">${q.q}</div>
+          ${q.opts.map((o,j)=>`<div class="opt" data-q="${i}" data-o="${j}"><span class="dot"></span><span>${o}</span></div>`).join("")}
+          <div class="qexp" id="exp${i}">${q.exp}</div>
+        </div>`).join("")}
+    </div>
+    <div class="nav-row">
+      <button class="btn" data-go="${LECONS[LECONS.length-1].id}">← Dernière leçon</button>
+      <button class="btn primary" id="submitQuiz">Valider mes réponses</button>
+    </div>
+  </div>`;
+  c.querySelectorAll(".opt").forEach(o=>{o.onclick=()=>{const qi=o.dataset.q;c.querySelectorAll(`.opt[data-q="${qi}"]`).forEach(x=>x.classList.remove("sel"));o.classList.add("sel");answers[qi]=parseInt(o.dataset.o);};});
+  document.getElementById("submitQuiz").onclick=async()=>{
+    if(Object.keys(answers).length<QUIZ.length){alert("Réponds à toutes les questions avant de valider 🙂");return;}
+    let score=0;
+    QUIZ.forEach((q,i)=>{
+      const qEl=document.getElementById("q"+i);qEl.classList.add("locked");
+      const chosen=answers[i];if(chosen===q.bonne)score++;
+      qEl.querySelectorAll(".opt").forEach(o=>{const j=parseInt(o.dataset.o);o.classList.remove("sel");if(j===q.bonne)o.classList.add("correct");else if(j===chosen)o.classList.add("wrong");});
+      document.getElementById("exp"+i).classList.add("show");
+    });
+    const passed=score>=PASS;state.quizBest=Math.max(state.quizBest,score);if(passed)state.quizPassed=true;saveState();
+    const res=document.getElementById("result");res.className="result show "+(passed?"pass":"fail");
+    res.innerHTML=`<div class="score">${score}/${QUIZ.length}</div>
+      <div class="msg">${passed?"Bravo, tu es Champion Notion certifié ! 🎉 Ton attestation est débloquée.":`Presque ! Il te faut ${PASS}/${QUIZ.length}. Revois les leçons concernées et retente.`}</div>
+      ${passed?`<div style="margin-top:18px"><button class="btn primary" data-go="cert">Voir mon attestation 🏅</button></div>`:`<div style="margin-top:18px"><button class="btn" id="retry">Recommencer</button></div>`}`;
+    res.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));
+    if(!passed)document.getElementById("retry").onclick=()=>go("quiz");
+    if(passed)syncProgress();
+    updateProgress();renderNav();res.scrollIntoView({behavior:"smooth",block:"center"});
+  };
+  c.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));
+}
+
+/* ═══════════════════════════════ CERT ═════════════════════════════════ */
+function renderCert(c){
+  const today=new Date().toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"});
+  const name=state.nomComplet||state.prenom||"";
+  c.innerHTML=`<div class="view stagger">
+    <div class="cert">
+      <span class="seal">🏅</span>
+      <div class="ce">Attestation · Champion Notion</div>
+      <h2>Champion Notion — Nutripure</h2>
+      <div class="nm">${name}</div>
+      <p class="sub">a suivi et validé la formation Champions Notion : rôle, construction du hub d'équipe, routine de maintenance et déploiement des cockpits${state.service?` pour l'équipe <b>${state.service}</b>`:""}.</p>
+      <p class="sub" style="margin-top:16px;font-size:12px;color:var(--faint)">Délivré le ${today}</p>
+    </div>
+    <div style="text-align:center;margin-bottom:20px">
+      <a href="${TPL.qg}" target="_blank" class="btn">🏠 Ouvrir le QG Nutripure</a>
+    </div>
+    <div class="nav-row" style="justify-content:center;border-top:none">
+      <button class="btn" data-go="home">Retour à l'accueil</button>
+    </div>
+  </div>`;
+}
+
+/* ═══════════════════════════════ MOBILE / RESET / BOOT ════════════════ */
+function closeMenu(){document.getElementById("sidebar").classList.remove("open");document.getElementById("scrim").classList.remove("show");}
+document.getElementById("menuBtn").onclick=()=>{document.getElementById("sidebar").classList.toggle("open");document.getElementById("scrim").classList.toggle("show");};
+document.getElementById("scrim").onclick=closeMenu;
+document.getElementById("resetBtn").onclick=()=>{
+  if(confirm("Réinitialiser toute ta progression ? (ton hub et tes cockpits Notion restent intacts)")){
+    state={done:{},quizBest:0,quizPassed:false,registered:false,setupDone:false,prenom:"",nom:"",nomComplet:"",service:"",championId:""};
+    saveState();current="home";render();
+    document.getElementById("modalOverlay").classList.remove("hidden");
+  }
+};
+
+loadState();initModal();
+if(!state.registered){document.getElementById("modalOverlay").classList.remove("hidden");}
+else if(!state.setupDone){current="setup";}
+render();
+</script>
+</body>
+</html>
