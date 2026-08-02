@@ -357,7 +357,18 @@ input#nameInput:focus{border-bottom-color:var(--accent)}
 .gchat-fab:hover{transform:translateY(-2px)}
 .gchat-fab .gf-ic{font-size:16px}
 .tpl-stack{display:flex;flex-direction:column;gap:10px;margin:6px 0 2px}
-@media(max-width:768px){.gchat-fab{right:14px;bottom:14px;padding:11px 15px;font-size:13px}}
+.lblk-h{font-size:16px;font-weight:650;margin:22px 0 4px;color:var(--ink)}
+.lblk-p{font-size:15.5px;line-height:1.6;color:var(--ink2);margin:4px 0}
+.shot-fig{margin:12px 0 18px}
+.shot{display:block;width:100%;max-width:540px;border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow)}
+.shot-cap{font-size:12.5px;color:var(--faint);margin-top:7px;max-width:540px}
+.ol-steps{margin:8px 0 4px;padding-left:20px}
+.ol-steps li{font-size:15.5px;line-height:1.55;color:var(--ink2);margin:7px 0;padding-left:4px}
+.note-box{background:var(--sand);border:1px solid var(--line);border-left:3px solid var(--sage);
+  border-radius:8px;padding:12px 15px;font-size:14.5px;line-height:1.55;color:var(--ink2);margin:14px 0}
+.gchat-inline{display:inline-flex;align-items:center;gap:8px;background:var(--ink);color:var(--paper);
+  text-decoration:none;padding:11px 17px;border-radius:100px;font-size:14px;font-weight:600;margin-top:6px}
+@media(max-width:768px){.gchat-fab{right:14px;bottom:14px;padding:11px 15px;font-size:13px}.shot,.shot-cap{max-width:100%}}
 </style>
 </head>
 <body>
@@ -365,7 +376,6 @@ input#nameInput:focus{border-bottom-color:var(--accent)}
 <button class="menu-btn" id="menuBtn">☰</button>
 <div class="scrim" id="scrim"></div>
 
-<!-- Chat Champions flottant -->
 <a class="gchat-fab" id="gchatFab" href="#" target="_blank">
   <span class="gf-ic">💬</span><span>Une question ?</span>
 </a>
@@ -375,7 +385,7 @@ input#nameInput:focus{border-bottom-color:var(--accent)}
   <div class="modal">
     <div class="eyebrow" style="margin-bottom:6px">Champions Notion 🎖️</div>
     <h2>Avant de commencer</h2>
-    <p class="sub">Ces informations permettent à Morgane de suivre l'avancement des Champions et de préparer les créneaux d'aide de septembre.</p>
+    <p class="sub">Ces informations te permettent de reprendre le parcours là où tu t'es arrêté(e), sur n'importe quel appareil.</p>
     <div class="form-row">
       <div class="form-group">
         <label>Prénom *</label>
@@ -391,7 +401,7 @@ input#nameInput:focus{border-bottom-color:var(--accent)}
       <input type="email" id="inp-email" placeholder="marie.dupont@nutripure.fr" autocomplete="email">
     </div>
     <div class="form-group">
-      <label>Ton service / équipe *</label>
+      <label>Ton équipe / service *</label>
       <p class="hint" style="margin-bottom:8px">Le hub que tu vas construire (ex : Marketing, Studio, RH…)</p>
       <input type="text" id="inp-service" placeholder="Marketing">
     </div>
@@ -423,7 +433,7 @@ input#nameInput:focus{border-bottom-color:var(--accent)}
       </div>
       <div class="lbl">
         <b id="stepTxt">0 / 12 étapes</b>
-        Progression suivie
+        complétées
       </div>
     </div>
 
@@ -455,175 +465,231 @@ const TPL = {
   hub:"https://app.notion.com/p/Mod-le-de-Hub-d-quipe-3acfb2f0716b80b9a942f472c0dd35db?source=copy_link",
   cockpitManager:"https://app.notion.com/p/Template-Cockpit-Manager-3acfb2f0716b8056aff0cf89ec5744fb?source=copy_link",
   cockpitCollab:"https://app.notion.com/p/Template-Cockpit-Collaborateur-3acfb2f0716b80f78f0dd4f5a08bf318?source=copy_link",
-  qg:"https://app.notion.com/p/WIP-QG-Nutripure-397fb2f0716b80939172e6754fd3a53c",
-  wiki:"https://app.notion.com/p/344fb2f0716b80a08bfbe4315ce9c753"
+  qg:"https://app.notion.com/p/WIP-QG-Nutripure-397fb2f0716b80939172e6754fd3a53c"
+};
+const TPL_LABEL = {
+  hub:{label:"Modèle de Hub d'équipe",sub:"Ouvrir puis « Dupliquer » ↗"},
+  cockpitManager:{label:"Cockpit — Manager",sub:"Si tu encadres une équipe ↗"},
+  cockpitCollab:{label:"Cockpit — Collaborateur",sub:"Pour les autres collaborateurs ↗"}
 };
 document.getElementById("gchatFab").href=GCHAT_URL;
 document.getElementById("gchatSidebar").href=GCHAT_URL;
 
 /* ═══════════════════════════════ CURRICULUM ═══════════════════════════ */
 const MODULES = [
-{id:"m1",titre:"Module 1 · Devenir Champion",short:"M1",lecons:[
+{id:"m1",titre:"Module 1 · Ton rôle & ton hub",short:"M1",lecons:[
   {id:"1.1",ic:"🎖️",titre:"Ton rôle de Champion",
-   intro:"Tu es le garant de la bonne tenue du Hub de ton équipe. Concrètement : tu réponds aux questions Notion de ton équipe, tu maintiens le hub propre par un nettoyage régulier, et tu es force de proposition pour le faire évoluer et le rendre aussi performant que possible.",
-   points:[
-     "<b>Garant du hub</b> : répondre aux questions de ton équipe, le maintenir propre, le faire évoluer.",
-     "<b>Une vraie montée en compétence</b> : mieux maîtriser Notion, c'est mieux comprendre l'organisation interne et savoir gérer la connaissance de ton équipe.",
-     "<b>Des projets transverses</b> : les Champions se coordonnent entre services pour garantir la cohérence sur Notion.",
-     "<b>Le temps à y consacrer</b> : environ 30 min par mois de maintenance, pilotées depuis la page « État du Hub » (module 3)."
+   intro:"En tant que Champion Notion, tu es le référent Notion de ton équipe. Concrètement, tu rends le hub de ton équipe clair et utile au quotidien : tu réponds aux questions de tes collègues, tu le gardes propre, et tu le fais évoluer au fil du temps.",
+   blocks:[
+     {list:[
+       "Tu es le point de repère Notion de ton équipe : on vient te voir pour trouver une info ou savoir où ranger quelque chose.",
+       "Tu maintiens le hub propre et à jour, avec une routine légère qu'on verra au module 3.",
+       "Tu montes en compétence sur Notion : une compétence qui te servira bien au-delà de ce rôle.",
+       "Tu participes ponctuellement à des sujets transverses avec les autres Champions, pour garder de la cohérence entre les équipes."
+     ]}
    ],
-   tip:"Tu n'es pas seul(e) : tu as ce parcours, le chat Champions pour tes questions, et Morgane revient du 7 au 10 septembre pour débloquer les points techniques. Pense à réserver ton créneau de 30 min dans son agenda.",
-   exTitre:"Prends la mesure de ton rôle",
-   exSteps:["Repère ton service dans la liste des Champions Notion","Identifie les 2-3 personnes de ton équipe qui te solliciteront le plus","Garde l'objectif en tête : un hub où ton équipe trouve l'info sans avoir à te demander"],
+   tip:"Pas besoin d'être expert Notion pour te lancer : ce parcours te fait construire ton hub étape par étape. Si tu bloques, le chat Champions est là (lien dans le menu à gauche), et un temps d'échange est prévu en septembre pour régler ensemble les points techniques.",
+   exTitre:"C'est parti",
+   exSteps:["Tu sais maintenant en quoi consiste ton rôle de Champion","Avance à ton rythme : chaque étape est guidée"],
    ex:"J'ai compris mon rôle de Champion."
   },
-  {id:"1.2",ic:"🧭",titre:"Découvrir le modèle de Hub",
-   intro:"Avant de construire, découvre le modèle de Hub d'équipe : c'est le template que tu vas dupliquer. Sa page d'accueil s'organise en 5 encadrés, chacun avec un rôle précis.",
-   points:[
-     "<b>Raccourcis</b> : les actions rapides pour créer une tâche, une réunion ou un projet en un clic.",
-     "<b>Notre Mission</b> : ton équipe, ses membres et leurs rôles.",
-     "<b>Navigation</b> : l'accès à tous les projets et tâches de l'équipe, la page « Nos réunions », et la page « État du Hub » (maintenance).",
-     "<b>Process</b> : tous les processus que ton équipe doit respecter et suivre.",
-     "<b>Sprints</b> : le résumé des derniers sprints d'équipe."
+  {id:"1.2",ic:"🧭",titre:"Découvrir le modèle de hub",
+   intro:"Avant de construire, prends un moment pour découvrir le modèle de hub d'équipe : c'est le template que tu vas dupliquer. Sa page d'accueil s'organise en 5 encadrés, chacun avec un rôle précis.",
+   blocks:[
+     {h:"Raccourcis"},{p:"Les actions rapides pour créer une tâche, une réunion ou un projet en un clic."},
+     {h:"Notre Mission"},{p:"Ton équipe : ses membres et leurs rôles."},
+     {shot:"assets/m1-raccourcis-mission.png",cap:"Les encadrés Raccourcis et Notre Mission."},
+     {h:"Navigation"},{p:"L'accès à tous les projets et toutes les tâches de l'équipe, la page « Nos réunions », et la page « État du hub » (la maintenance, vue au module 3)."},
+     {h:"Process"},{p:"Tous les processus que ton équipe doit suivre."},
+     {shot:"assets/m1-navigation-process.png",cap:"Les encadrés Navigation et Process."},
+     {h:"Sprints"},{p:"Le résumé des derniers sprints de ton équipe."},
+     {shot:"assets/m1-sprints.png",cap:"L'encadré Sprints."}
    ],
-   links:[{k:"hub",label:"Modèle de Hub d'équipe",sub:"Ouvrir pour explorer →"}],
-   tip:"Prends 5 minutes pour cliquer dans chaque encadré avant de dupliquer. Tu construiras beaucoup plus vite si tu sais déjà à quoi ressemble le résultat.",
-   exTitre:"Explore le modèle de Hub",
-   exSteps:["Ouvre le modèle de Hub d'équipe","Repère les 5 encadrés : Raccourcis, Notre Mission, Navigation, Process, Sprints","Dans Navigation, ouvre « Nos projets et Tâches », « Nos réunions » et « État du Hub »"],
-   ex:"J'ai exploré le modèle de Hub."
+   links:["hub"],
+   tip:"Prends 5 minutes pour cliquer dans chaque encadré du modèle avant de le dupliquer : tu construiras plus vite en sachant déjà à quoi ressemble le résultat.",
+   exTitre:"Explore le modèle",
+   exSteps:["Ouvre le modèle de hub d'équipe (bouton ci-dessus)","Repère les 5 encadrés : Raccourcis, Notre Mission, Navigation, Process, Sprints","Dans Navigation, ouvre « Nos projets et Tâches », « Nos réunions » et « État du hub »"],
+   ex:"J'ai exploré le modèle."
   },
-  {id:"1.3",ic:"🎨",titre:"Atelier · Duplique et personnalise ton hub",
-   intro:"À toi de jouer. Tu vas dupliquer le modèle dans ton espace et l'habiller aux couleurs de ton département, pour que ton équipe repère son hub d'un coup d'œil.",
-   points:[
-     "Duplique le modèle de Hub d'équipe dans ton espace, puis <b>renomme-le</b> au nom de ton équipe.",
-     "Change la couleur des icônes avec celle de <b>ton département</b>.",
-     "Les icônes à modifier : l'icône du <b>hub</b>, les pages <b>« Nos projets et Tâches »</b>, <b>« Nos réunions »</b>, <b>« État du hub »</b>, et l'encadré <b>« Notre Mission »</b>."
+  {id:"1.3",ic:"🎨",titre:"Atelier · Duplique et installe ton hub",
+   intro:"À toi de jouer. Tu vas dupliquer le modèle, le placer dans l'espace de ton équipe et l'habiller à ses couleurs.",
+   blocks:[
+     {h:"1. Duplique le modèle"},
+     {olsteps:["Ouvre le modèle de hub d'équipe","Clique sur « Dupliquer » en haut à droite","Renomme le hub au nom de ton équipe"]},
+     {h:"2. Place-le dans l'espace de ton équipe"},
+     {p:"Déplace le hub en tant que nouvelle page de l'espace d'équipe (teamspace) auquel tu appartiens, pour que toute ton équipe y ait accès."},
+     {note:"Ton équipe n'a pas encore d'espace d'équipe (teamspace) ? Demande à Yohan ou à Morgane de le créer avant d'aller plus loin."},
+     {h:"3. Mets-le à tes couleurs"},
+     {p:"Change la couleur des icônes avec celle de ton département. Icônes à modifier : l'icône du hub, les pages « Nos projets et Tâches », « Nos réunions », « État du hub », et l'encadré « Notre Mission »."},
+     {h:"4. Range l'existant"},
+     {p:"Rapatrie dans ton nouveau hub les pages que ton équipe utilisait déjà, et envoie les pages devenues obsolètes dans la page Archives (accessible depuis « État du hub »). Ton hub devient ainsi le point unique de ton équipe."}
    ],
-   links:[{k:"hub",label:"Modèle de Hub d'équipe",sub:"Ouvrir puis « Dupliquer » ↗"}],
-   tip:"Pour changer une icône : clique dessus → onglet couleur. Garde une seule couleur de département sur tout le hub, c'est ce qui le rend lisible.",
-   exTitre:"Duplique et renomme",
-   exSteps:["Ouvre le modèle et clique sur « Dupliquer » en haut à droite","Renomme le hub au nom de ton équipe","Change la couleur des 5 icônes indiquées avec celle de ton département"],
-   ex:"Mon hub est dupliqué et personnalisé."
+   links:["hub"],
+   tip:"Une seule couleur de département sur tout le hub : c'est le petit détail qui le rend lisible et reconnaissable pour ton équipe.",
+   exTitre:"Ton hub est en place",
+   exSteps:["Hub dupliqué, renommé et placé dans l'espace de ton équipe","Icônes à la couleur de ton département","Pages utiles rangées, pages obsolètes archivées"],
+   ex:"Mon hub est installé et rangé."
   },
-  {id:"1.4",ic:"🎛️",titre:"Atelier · Crée ton Cockpit personnel",
-   intro:"Ton cockpit, c'est ton espace perso : tes tâches, tes réunions, tes 1to1. Selon ton poste, tu dupliques l'un des deux modèles, puis tu le personnalises.",
-   points:[
-     "<b>Manager</b> : si tu encadres une équipe (inclut la BDD 1to1 et les ressources managers).",
-     "<b>Collaborateur</b> : pour un usage individuel.",
-     "Duplique le bon modèle, puis <b>renomme-le à ton nom</b>.",
-     "Suis les <b>instructions en rouge</b> à l'intérieur du cockpit pour le personnaliser, puis supprime-les."
+  {id:"1.4",ic:"🎛️",titre:"Atelier · Installe ton cockpit personnel",
+   intro:"Ton hub d'équipe est prêt : c'est l'espace pour collaborer avec toute ton équipe. Passons à ton cockpit personnel : ton espace à toi, pour gérer ton activité au quotidien (tes tâches, tes réunions, tes 1to1). Selon ton poste, tu dupliques l'un des deux modèles.",
+   blocks:[
+     {list:[
+       "<b>Manager</b> : si tu encadres une équipe (inclut la BDD 1to1 et les ressources managers).",
+       "<b>Collaborateur</b> : pour les autres collaborateurs."
+     ]},
+     {h:"Les étapes"},
+     {olsteps:[
+       "Duplique le modèle qui correspond à ton poste",
+       "Renomme-le à ton nom",
+       "Déplace-le dans tes pages privées, pour qu'il reste personnel",
+       "Suis les instructions en rouge à l'intérieur pour le personnaliser, puis supprime-les"
+     ]}
    ],
-   links:[{k:"cockpitManager",label:"Cockpit — Manager",sub:"Si tu encadres une équipe ↗"},{k:"cockpitCollab",label:"Cockpit — Collaborateur",sub:"Pour un usage individuel ↗"}],
+   links:["cockpitManager","cockpitCollab"],
    tip:"Les écritures en rouge sont tes consignes de personnalisation. Une fois ton cockpit réglé, supprime-les pour un rendu propre.",
    exTitre:"Installe ton cockpit",
-   exSteps:["Choisis ton modèle : Manager ou Collaborateur","Duplique-le et renomme-le à ton nom","Suis les instructions en rouge pour le personnaliser"],
+   exSteps:["Modèle dupliqué (Manager ou Collaborateur) et renommé à ton nom","Déplacé dans tes pages privées","Personnalisé grâce aux instructions en rouge"],
    ex:"Mon cockpit perso est installé."
   }
 ]},
 {id:"m2",titre:"Module 2 · Configurer ton hub",short:"M2",lecons:[
   {id:"2.1",ic:"🎯",titre:"L'encadré « Notre Mission »",
-   intro:"Objectif du module : un espace qui te ressemble et où ton équipe retrouve facilement l'info. On commence par l'encadré Notre Mission, qui présente ton équipe.",
-   points:[
-     "Modifie le <b>titre</b> de ta Mission et ajoute les <b>missions clés</b>.",
-     "Dans la vue « Notre équipe », modifie le filtre <b>« Service »</b> et sélectionne le tien.",
-     "Si ton équipe compte <b>plus de 10 personnes</b> : Paramètres → Disposition → passe « Par défaut » à 25 ou plus."
+   intro:"Objectif de ce module : un hub qui reflète ton équipe et où elle retrouve facilement ses infos. On commence par l'encadré Notre Mission.",
+   blocks:[
+     {h:"La mission de l'équipe"},
+     {p:"Renseigne la mission de <b>ton équipe</b> (pas la tienne) et ses missions clés : ce sont bien celles de l'équipe."},
+     {h:"Le filtre de la vue « Notre équipe »"},
+     {p:"Dans la vue « Notre équipe », modifie le filtre « Service » et sélectionne le tien : l'encadré n'affichera plus que les membres de ton équipe."},
+     {shot:"assets/m2-mission-service.png",cap:"Le filtre Service dans la vue Notre équipe."},
+     {h:"Afficher tout le monde (équipe de + de 10 personnes)"},
+     {p:"Sur ce même encadré qui liste les personnes de l'équipe, si elle compte plus de 10 personnes : Paramètres → Disposition → passe « Par défaut » à 25 ou plus. Ça permet d'afficher tous les membres de l'équipe d'un coup."},
+     {shot:"assets/m2-disposition.png",cap:"Réglage de la disposition pour afficher 25 membres ou plus."}
    ],
-   tip:"Le filtre Service est la clé de tout le hub : bien réglé, chaque vue n'affiche que ce qui concerne ton équipe. Mal réglé, ton équipe voit les données d'un autre service.",
+   tip:"Le filtre Service est la clé de tout le hub : bien réglé, chaque vue n'affiche que ce qui concerne ton équipe.",
    exTitre:"Configure Notre Mission",
-   exSteps:["Modifie le titre et ajoute les missions clés","Règle le filtre Service sur le tien dans la vue « Notre équipe »","Si + de 10 personnes : Paramètres → Disposition → 25+"],
+   exSteps:["Mission et missions clés de l'équipe renseignées","Filtre Service réglé sur le tien dans la vue Notre équipe","Si + de 10 personnes : disposition passée à 25+"],
    ex:"Encadré Notre Mission configuré."
   },
   {id:"2.2",ic:"📋",titre:"L'encadré « Process »",
-   intro:"L'encadré Process référence tous les processus que ton équipe doit suivre. Il n'y a qu'un filtre à régler.",
-   points:[
-     "Modifie le filtre <b>« Team »</b> et sélectionne la tienne.",
-     "Pour accéder aux filtres : bouton <b>Paramètres</b> de la vue → <b>Filtrer</b>."
+   intro:"L'encadré Process référence les processus que ton équipe suit. Un seul filtre à régler.",
+   blocks:[
+     {olsteps:[
+       "Sur l'encadré Process, clique sur le bouton des paramètres de la vue (l'icône entourée en rouge ci-dessous, à gauche du bouton « Nouveau »)",
+       "Clique sur « Filtrer »",
+       "Sélectionne le filtre « Team » et choisis la tienne"
+     ]},
+     {shot:"assets/m2-process-filtre.png",cap:"Le bouton des paramètres de la vue (entouré en rouge) donne accès au filtre."}
    ],
-   tip:"Même logique que partout : le contenu est commun, seule ta vue filtrée change. Tu ne dupliques jamais la base, tu filtres.",
+   tip:"Même logique que partout : le contenu est commun à Nutripure, seule ta vue filtrée change. Tu ne dupliques jamais la base, tu la filtres.",
    exTitre:"Configure Process",
    exSteps:["Ouvre les paramètres de la vue Process → Filtrer","Règle le filtre Team sur la tienne"],
    ex:"Encadré Process configuré."
   },
   {id:"2.3",ic:"⚡",titre:"L'encadré « Sprints »",
    intro:"L'encadré Sprints résume les derniers sprints de ton équipe. Deux filtres à régler.",
-   points:[
-     "Modifie les filtres <b>« Département »</b> et <b>« Service »</b> et sélectionne les tiens."
+   blocks:[
+     {olsteps:[
+       "Ouvre les paramètres de la vue Sprints → Filtrer",
+       "Règle le filtre « Département » sur le tien",
+       "Règle le filtre « Service » sur le tien"
+     ]}
    ],
-   tip:"Vérifie les deux filtres : Département ET Service. Il suffit d'en oublier un pour que l'encadré affiche des sprints qui ne sont pas les tiens.",
+   tip:"Vérifie bien les deux filtres, Département ET Service : il suffit d'en oublier un pour voir apparaître des sprints qui ne sont pas les tiens.",
    exTitre:"Configure Sprints",
-   exSteps:["Ouvre les filtres de l'encadré Sprints","Règle Département et Service sur les tiens"],
+   exSteps:["Filtre Département réglé sur le tien","Filtre Service réglé sur le tien"],
    ex:"Encadré Sprints configuré."
   },
   {id:"2.4",ic:"🗂️",titre:"L'encadré « Navigation »",
-   intro:"Le plus important, et le plus piège : les vues Projets, Tâches et Réunions. Le filtre Service doit être réglé dans TOUTES les vues, une par une.",
-   points:[
-     "Page <b>« Nos projets et Tâches »</b> : modifie le filtre Service dans <b>toutes les vues</b> des encadrés Projets ET Tâches.",
-     "Page <b>« Nos Réunions »</b> : modifie le filtre Service dans <b>toutes les vues</b>, plus le filtre <b>Département</b> sur la vue « Tous nos CR ».",
-     "Tu peux ensuite ajouter des <b>liens vers des ressources</b> ou de nouvelles pages utiles à ton équipe."
+   intro:"Dernier encadré à configurer : Navigation, qui contient les vues Projets, Tâches et Réunions. Ici, le filtre Service se règle dans chaque vue où il est déjà présent.",
+   blocks:[
+     {h:"Nos projets et Tâches"},
+     {olsteps:[
+       "Ouvre la page « Nos projets et Tâches »",
+       "Sur chaque vue des encadrés Projets et Tâches, clique sur le bouton des paramètres de la vue",
+       "Clique sur « Filtrer », puis sur le petit entonnoir « x règles »",
+       "Modifie le filtre Service avec le tien"
+     ]},
+     {h:"Nos réunions"},
+     {olsteps:[
+       "Dans la vue « Tous nos CR » : modifie le filtre Service ET le filtre Département avec les tiens",
+       "Dans la vue « Calendrier » : modifie le filtre Service avec le tien"
+     ]},
+     {note:"Les vues personnelles comme « Mes CR » n'ont pas à être modifiées. Tu ne touches qu'au filtre Service là où il est déjà présent, et au filtre Département uniquement dans les vues indiquées ci-dessus."},
+     {h:"Ajoute tes ressources (optionnel)"},
+     {p:"Tu peux ensuite ajouter des liens vers des ressources ou de nouvelles pages utiles à ton équipe, comme l'a fait l'équipe Marketing Dev."},
+     {shot:"assets/m2-navigation-liens.png",cap:"Exemple de liens ajoutés dans l'encadré Navigation (équipe Marketing Dev)."}
    ],
-   tip:"« Toutes les vues » veut vraiment dire toutes. Si une seule garde le mauvais filtre, ton équipe verra les données d'un autre service. Passe-les une par une, c'est l'erreur n°1 à cette étape.",
+   tip:"Passe les vues une par une : si une seule garde le mauvais filtre, ton équipe verra les données d'un autre service.",
    exTitre:"Configure Navigation",
-   exSteps:["Nos projets et Tâches : filtre Service dans toutes les vues Projets et Tâches","Nos Réunions : filtre Service partout + filtre Département sur « Tous nos CR »","Ajoute si besoin des liens ou pages utiles à ton équipe"],
+   exSteps:["Nos projets et Tâches : filtre Service réglé dans chaque vue Projets et Tâches","Nos réunions : Service + Département sur « Tous nos CR », Service sur « Calendrier »","Ressources ajoutées si besoin"],
    ex:"Encadré Navigation configuré."
   }
 ]},
-{id:"m3",titre:"Module 3 · Tenir & déployer",short:"M3",lecons:[
-  {id:"3.1",ic:"🧹",titre:"Le cadre du rôle : « État du Hub »",
-   intro:"Un hub utile est un hub tenu. Compte environ 30 min par mois. Tout se pilote depuis une seule page : « État du Hub ».",
-   points:[
-     "Sur la page « État du Hub », clique sur <b>« Nouvel Audit »</b> : une checklist se crée pour faire le tour de ton hub.",
-     "Cette checklist te guide sur tous les points à vérifier chaque mois.",
-     "L'objectif : garder le hub propre, à jour, sans accès obsolètes ni doublons."
+{id:"m3",titre:"Module 3 · Maintenir & déployer",short:"M3",lecons:[
+  {id:"3.1",ic:"🧹",titre:"« État du hub » : ton espace de maintenance",
+   intro:"« État du hub » est ton espace dédié de Champion : il t'aide à garder un hub propre, agréable et efficace pour ton équipe, sans y passer beaucoup de temps.",
+   blocks:[
+     {olsteps:[
+       "Ouvre la page « État du hub » dans ton hub",
+       "Clique sur le bouton « Nouvel Audit » : une checklist se crée automatiquement",
+       "Déroule-la pour faire le tour de ton hub"
+     ]},
+     {p:"Cette checklist te guide sur tous les points à vérifier : c'est ton fil conducteur pour un hub qui reste net dans le temps."}
    ],
-   tip:"Bloque 30 min récurrentes dans ton agenda, une fois par mois. Un hub qu'on ne nettoie pas redevient exactement le bazar qu'on cherche à quitter.",
-   exTitre:"Repère ta page État du Hub",
-   exSteps:["Ouvre la page « État du Hub » dans ton hub","Repère le bouton « Nouvel Audit »","Bloque 30 min mensuelles dans ton agenda"],
-   ex:"J'ai repéré État du Hub et bloqué mon créneau."
+   tip:"Un petit créneau d'environ 30 min par mois suffit largement. C'est peu, et l'effet est net : ton équipe retrouve ses infos sans te solliciter, et ton hub reste un plaisir à utiliser plutôt qu'un endroit où l'on se perd.",
+   exTitre:"Repère ton espace de maintenance",
+   exSteps:["Ouvre la page « État du hub »","Repère le bouton « Nouvel Audit »"],
+   ex:"J'ai repéré « État du hub »."
   },
   {id:"3.2",ic:"✅",titre:"Atelier · Ton premier audit",
-   intro:"Lance ton premier audit maintenant, pour prendre le réflexe. Clique sur « Nouvel Audit » : la checklist ci-dessous se génère automatiquement.",
-   points:[
-     "<b>Champion Notion</b> : le mettre à jour s'il a changé.",
-     "<b>Agents IA</b> : vérifier ceux liés au hub et leurs paramètres.",
-     "<b>Paramètres & automatisations</b> : revoir les boutons et process métiers rattachés.",
-     "<b>Bases de données liées</b> : s'assurer qu'elles sont listées et toujours pertinentes.",
-     "<b>Invités / guests</b> : retirer les accès qui ne servent plus.",
-     "<b>Règles de partage</b> : vérifier qu'elles sont toujours d'actualité.",
-     "<b>Archivage</b> : sortir du hub actif ce qui n'est plus d'actualité (page Archives).",
-     "<b>Tâches & projets</b> : passer en « Terminé » ce qui l'est.",
-     "<b>Idées v2 / v3</b> : consigner les améliorations à venir."
+   intro:"Lance ton premier audit pour prendre le réflexe. Clique sur « Nouvel Audit » : la checklist ci-dessous se génère automatiquement. Parcours ses points :",
+   blocks:[
+     {list:[
+       "<b>Champion Notion</b> : le mettre à jour s'il a changé.",
+       "<b>Agents IA</b> : vérifier ceux liés au hub et leurs paramètres.",
+       "<b>Paramètres & automatisations</b> : revoir les boutons et process métiers rattachés.",
+       "<b>Bases de données liées</b> : s'assurer qu'elles sont listées et toujours pertinentes.",
+       "<b>Invités / guests</b> : retirer les accès qui ne servent plus.",
+       "<b>Règles de partage</b> : vérifier qu'elles sont toujours d'actualité.",
+       "<b>Archivage</b> : sortir du hub actif ce qui n'est plus d'actualité (page Archives).",
+       "<b>Tâches & projets</b> : passer en « Terminé » ce qui l'est.",
+       "<b>Idées v2 / v3</b> : consigner les améliorations à venir."
+     ]}
    ],
-   tip:"Le premier audit prend un peu de temps parce que tu découvres. Les suivants tiennent en 30 min. Ne cherche pas la perfection : traite ce que tu peux, note le reste.",
+   tip:"Le premier audit prend un peu de temps parce que tu découvres. Les suivants sont rapides. Ne cherche pas la perfection : traite ce que tu peux, note le reste en idées v2/v3.",
    exTitre:"Réalise ton premier audit",
-   exSteps:["Sur « État du Hub », clique sur « Nouvel Audit »","Parcours les 9 points de la checklist","Traite ce qui peut l'être dès maintenant, note le reste en idées v2/v3"],
+   exSteps:["Sur « État du hub », clique sur « Nouvel Audit »","Parcours les 9 points de la checklist","Traite ce qui peut l'être, note le reste"],
    ex:"J'ai réalisé mon premier audit."
   },
   {id:"3.3",ic:"🚀",titre:"Déployer les cockpits à ton équipe",
-   intro:"Dernière étape : équiper ton équipe. Chaque collaborateur doit dupliquer son propre Cockpit Collaborateur, à son nom.",
-   points:[
-     "Récupère le lien de duplication du <b>Cockpit Collaborateur</b> (bouton ci-dessous).",
-     "Partage-le à ton équipe avec un mot d'intro.",
-     "Chaque collaborateur <b>duplique</b> le modèle et le renomme à son nom.",
-     "Tu es leur <b>point de contact</b> pour les premières questions."
+   intro:"Dernière étape : équiper ton équipe. Chaque collaborateur va dupliquer son propre Cockpit Collaborateur, puis le déplacer dans ses pages privées.",
+   blocks:[
+     {h:"Ce que chaque collaborateur doit faire"},
+     {olsteps:[
+       "Ouvrir le Cockpit Collaborateur, cliquer sur les « … » tout en haut à droite de la page, puis « Dupliquer »",
+       "La page se duplique et s'ouvre : la renommer à son nom",
+       "Recliquer sur les « … » en haut à droite, choisir « Déplacer », puis sélectionner ses pages privées"
+     ]},
+     {h:"Ton rôle dans le déploiement"},
+     {p:"Partage le lien du Cockpit Collaborateur à ton équipe avec un mot d'intro, et reste leur point de contact pour les premières questions."}
    ],
-   links:[{k:"cockpitCollab",label:"Cockpit — Collaborateur",sub:"Le lien à partager à ton équipe ↗"}],
-   tip:"Ne duplique pas les cockpits à leur place : c'est en le faisant eux-mêmes qu'ils se l'approprient. Ton rôle est de débloquer, pas de faire à la place.",
+   links:["cockpitCollab"],
+   tip:"Ne duplique pas les cockpits à leur place : c'est en le faisant eux-mêmes qu'ils se l'approprient. Ton rôle est de les débloquer, pas de faire à la place.",
    exTitre:"Déploie à ton équipe",
-   exSteps:["Copie le lien de duplication du Cockpit Collaborateur","Envoie-le à ton équipe avec un mot d'introduction","Assure-toi que chacun l'a dupliqué et renommé à son nom"],
+   exSteps:["Lien du Cockpit Collaborateur partagé à l'équipe","Chacun l'a dupliqué, renommé et déplacé dans ses pages privées"],
    ex:"J'ai déployé les cockpits à mon équipe."
   }
 ]}
 ];
 
 const QUIZ=[
-{q:"Quel est le rôle principal du Champion Notion ?",opts:["Créer tous les contenus à la place de l'équipe","Être le garant de la bonne tenue du hub de son équipe","Gérer les droits admin de tout Notion","Valider les congés de l'équipe"],bonne:1,exp:"Le Champion garantit la tenue du hub : répondre aux questions, maintenir propre, faire évoluer."},
-{q:"Combien de temps prévoir pour la maintenance mensuelle du hub ?",opts:["2 heures par semaine","Une journée par mois","Environ 30 min par mois","Aucun, c'est automatique"],bonne:2,exp:"Environ 30 min par mois, pilotées depuis la page « État du Hub »."},
-{q:"Depuis quelle page pilote-t-on la maintenance du hub ?",opts:["La page Sprints","La page « État du Hub »","Le QG Nutripure","Le cockpit personnel"],bonne:1,exp:"Tout se pilote depuis « État du Hub », via le bouton « Nouvel Audit »."},
-{q:"Quand tu configures les vues du hub, le filtre Service doit être réglé…",opts:["Dans la première vue seulement","Une seule fois pour tout le hub","Dans toutes les vues, une par une","Uniquement dans l'encadré Sprints"],bonne:2,exp:"C'est l'erreur n°1 : le filtre Service se règle dans toutes les vues, sinon l'équipe voit les données d'un autre service."},
-{q:"Pour équiper ton équipe, tu…",opts:["Duplique un cockpit pour chaque personne toi-même","Partages le lien de duplication du Cockpit Collaborateur pour que chacun le duplique","Donnes accès à ton propre cockpit","Crées un cockpit unique partagé par toute l'équipe"],bonne:1,exp:"Chaque collaborateur duplique son propre Cockpit Collaborateur à partir du lien que tu partages."}
+{q:"Quel est le rôle principal du Champion Notion ?",opts:["Créer tous les contenus à la place de l'équipe","Être le référent Notion de son équipe et garder son hub clair et à jour","Gérer les droits admin de tout Notion","Valider les congés de l'équipe"],bonne:1,exp:"Le Champion est le référent Notion : il rend le hub clair, répond aux questions, le maintient et le fait évoluer."},
+{q:"Où dois-tu placer le hub une fois dupliqué ?",opts:["Dans tes pages privées","Dans l'espace d'équipe (teamspace) auquel tu appartiens","Dans le QG Nutripure","Peu importe"],bonne:1,exp:"Le hub se place dans l'espace de ton équipe pour que tous ses membres y aient accès."},
+{q:"Quand tu configures les vues du hub, le filtre Service se règle…",opts:["Une seule fois pour tout le hub","Uniquement dans l'encadré Sprints","Dans chaque vue où il est déjà présent","Jamais"],bonne:2,exp:"Tu règles le filtre Service dans chaque vue où il figure. Les vues personnelles (« Mes CR »…) n'ont pas à être modifiées."},
+{q:"À quoi sert la page « État du hub » ?",opts:["À créer de nouvelles tâches","À maintenir le hub propre via la checklist « Nouvel Audit »","À gérer la paie","À discuter avec l'équipe"],bonne:1,exp:"C'est ton espace de maintenance : le bouton « Nouvel Audit » génère la checklist qui te guide."},
+{q:"Pour équiper ton équipe, tu…",opts:["Duplique un cockpit pour chaque personne toi-même","Partages le lien du Cockpit Collaborateur pour que chacun le duplique et le déplace dans ses pages privées","Donnes accès à ton propre cockpit","Crées un cockpit unique partagé"],bonne:1,exp:"Chaque collaborateur duplique son propre Cockpit Collaborateur, le renomme et le déplace dans ses pages privées."}
 ];
 
-const MOCKS={};
 const PASS=4;
 const LECONS=MODULES.flatMap(m=>m.lecons);
 const TOTAL=LECONS.length+1; // leçons + validation
@@ -656,9 +722,9 @@ async function syncProgress(){
 /* ═══════════════════════════════ MODAL ════════════════════════════════ */
 function initModal(){document.getElementById("modalSubmit").addEventListener("click",submitModal);}
 async function submitModal(){
-  const capitalize=s=>s.split(" ").map(w=>w.charAt(0).toUpperCase()+w.slice(1).toLowerCase()).join(" ");
-  const prenom=capitalize(document.getElementById("inp-prenom").value.trim());
-  const nom=capitalize(document.getElementById("inp-nom").value.trim());
+  const cap=s=>s.split(" ").map(w=>w.charAt(0).toUpperCase()+w.slice(1).toLowerCase()).join(" ");
+  const prenom=cap(document.getElementById("inp-prenom").value.trim());
+  const nom=cap(document.getElementById("inp-nom").value.trim());
   const email=document.getElementById("inp-email").value.trim();
   const service=document.getElementById("inp-service").value.trim();
   const errEl=document.getElementById("modalError");
@@ -681,12 +747,24 @@ async function submitModal(){
 }
 
 /* ═══════════════════════════════ HELPERS ══════════════════════════════ */
-function tplButton(k,label,sub){
-  const url=TPL[k]||"#";
+function tplButton(k){
+  const url=TPL[k]||"#";const meta=TPL_LABEL[k]||{label:"Ouvrir dans Notion",sub:"↗"};
   return `<a href="${url}" target="_blank" class="notion-exercise-link visible" style="margin-top:10px">
     <span class="nel-ic">📄</span>
-    <div class="nel-body"><b>${label}</b><small>${sub||"Ouvrir dans Notion →"}</small></div>
+    <div class="nel-body"><b>${meta.label}</b><small>${meta.sub}</small></div>
     <span style="margin-left:auto;font-size:18px">↗</span></a>`;
+}
+function renderBlocks(blocks){
+  if(!blocks)return"";
+  return blocks.map(b=>{
+    if(b.h)return `<h4 class="lblk-h">${b.h}</h4>`;
+    if(b.p)return `<p class="lblk-p">${b.p}</p>`;
+    if(b.list)return `<ul class="points">${b.list.map(x=>`<li>${x}</li>`).join("")}</ul>`;
+    if(b.olsteps)return `<ol class="ol-steps">${b.olsteps.map(x=>`<li>${x}</li>`).join("")}</ol>`;
+    if(b.shot)return `<figure class="shot-fig"><img class="shot" src="${b.shot}" alt=""/>${b.cap?`<figcaption class="shot-cap">${b.cap}</figcaption>`:""}</figure>`;
+    if(b.note)return `<div class="note-box">${b.note}</div>`;
+    return"";
+  }).join("");
 }
 
 /* ═══════════════════════════════ PROGRESS / NAV ═══════════════════════ */
@@ -712,14 +790,8 @@ function renderNav(){
   h+=`<div class="nav-group"><div class="gh">Validation</div>
     <button class="nav-item ${qd} ${qa}" data-go="quiz">
       <span class="tick"><svg viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg></span>
-      <span>🎯 Validation des acquis</span></button>`;
-  if(isComplete()){
-    const ca=current==="cert"?"active":"";
-    h+=`<button class="nav-item done ${ca}" data-go="cert">
-      <span class="tick"><svg viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg></span>
-      <span>🏅 Mon attestation</span></button>`;
-  }
-  h+=`</div>`;nav.innerHTML=h;
+      <span>🎯 Validation des acquis</span></button></div>`;
+  nav.innerHTML=h;
   nav.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));
 }
 function go(id){current=id;closeMenu();render();window.scrollTo(0,0);document.querySelector('.main').scrollTo(0,0);}
@@ -736,7 +808,6 @@ function render(){
   if(current==="home")renderHome(c);
   else if(current==="setup")renderSetup(c);
   else if(current==="quiz")renderQuiz(c);
-  else if(current==="cert")renderCert(c);
   else renderLesson(c);
   c.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));
   updateProgress();
@@ -746,34 +817,35 @@ function render(){
 function renderSetup(c){
   c.innerHTML=`<div class="view stagger">
     <div class="eyebrow">Bienvenue · 2 min</div>
-    <h1>Prêt(e) à monter<br>ton hub, ${state.prenom} 🎖️</h1>
-    <p class="lead">Cette formation est en autonomie. Tu avances à ton rythme d'ici mi-septembre, tu construis ton hub en suivant les modules, et Morgane revient du 7 au 10 septembre pour débloquer les points techniques.</p>
+    <h1>Bienvenue dans ton parcours<br>Champion Notion, ${state.prenom} 🎖️</h1>
+    <p class="lead">Tu avances à ton rythme. Le parcours te guide pas à pas pour construire le hub de ton équipe et ton cockpit personnel, avec des ateliers à réaliser directement dans Notion.</p>
 
     <div class="setup-steps">
       <div class="setup-step highlight">
         <div class="step-num">1</div>
         <div class="step-body">
-          <b>Tes 3 modèles à dupliquer</b>
-          <p>Tu les retrouveras dans les modules concernés. Ils sont déjà accessibles :</p>
+          <b>Trois modèles Notion à dupliquer</b>
+          <p>Tout au long du parcours, tu vas dupliquer trois modèles. Les voici, tu les retrouveras au bon moment dans les modules :</p>
           <div class="tpl-stack">
-            ${tplButton("hub","Modèle de Hub d'équipe","Module 1 · à dupliquer et personnaliser")}
-            ${tplButton("cockpitManager","Cockpit — Manager","Module 1 · si tu encadres une équipe")}
-            ${tplButton("cockpitCollab","Cockpit — Collaborateur","Module 1 & 3 · pour toi et ton équipe")}
+            ${tplButton("hub")}
+            ${tplButton("cockpitManager")}
+            ${tplButton("cockpitCollab")}
           </div>
         </div>
       </div>
       <div class="setup-step">
         <div class="step-num">2</div>
         <div class="step-body">
-          <b>Une question ? Le chat Champions</b>
-          <p>Bloqué(e) sur une étape ? Pose ta question dans le chat Champions (bouton « Une question ? » en bas à droite), même sans réponse immédiate. Morgane et les autres Champions y répondent.</p>
+          <b>Une question pendant le parcours ?</b>
+          <p>Pose-la dans le chat Champions, à tout moment :</p>
+          <a href="${GCHAT_URL}" target="_blank" class="gchat-inline">💬 Ouvrir le chat Champions</a>
         </div>
       </div>
       <div class="setup-step">
         <div class="step-num">3</div>
         <div class="step-body">
-          <b>Réserve ton créneau de septembre</b>
-          <p>Bloque un créneau de 30 min dans l'agenda de Morgane entre le 7 et le 10 septembre : c'est le moment pour débloquer ensemble ce qui coince.</p>
+          <b>Un accompagnement en septembre</b>
+          <p>Un temps d'échange est prévu en septembre : tu pourras réserver un créneau pour régler ensemble les points techniques qui coincent.</p>
         </div>
       </div>
     </div>
@@ -798,26 +870,25 @@ function toggleSetup(){
 function renderHome(c){
   const greet=state.prenom?`Ravi de te retrouver, ${state.prenom} 👋`:"Bienvenue, Champion 👋";
   c.innerHTML=`<div class="view stagger">
-    <div class="eyebrow">Formation Champions Notion · ~2 h</div>
-    <h1>Monte ton hub d'équipe,<br>et deviens autonome.</h1>
-    <p class="lead">${greet} Une formation à suivre en autonomie : tu lis, tu construis ton vrai hub en parallèle, et tu repars avec un espace opérationnel pour ton équipe.</p>
+    <div class="eyebrow">Parcours Champion Notion</div>
+    <h1>Deviens le référent Notion<br>de ton équipe.</h1>
+    <p class="lead">${greet} Ce parcours te guide pas à pas : tu comprends ton rôle, tu construis le hub de ton équipe en parallèle, et tu repars avec un espace opérationnel pour tes collègues.</p>
     <div class="meta">
       <div><b>3</b><span>modules</span></div>
       <div><b>${LECONS.length}</b><span>leçons</span></div>
       <div><b>1</b><span>validation</span></div>
-      <div><b>~2h</b><span>au total</span></div>
     </div>
     <div class="learn-grid">
-      <div class="learn-card"><div class="lc-ic">🎖️</div><h3>Ton rôle</h3><p>Comprendre le rôle de Champion et découvrir le modèle de hub.</p></div>
-      <div class="learn-card"><div class="lc-ic">🎨</div><h3>Monter</h3><p>Dupliquer, personnaliser et configurer ton hub d'équipe.</p></div>
-      <div class="learn-card"><div class="lc-ic">🧹</div><h3>Tenir</h3><p>Garder le hub propre avec la routine d'audit mensuelle.</p></div>
+      <div class="learn-card"><div class="lc-ic">🎖️</div><h3>Ton rôle</h3><p>Comprendre ton rôle de Champion et découvrir le modèle de hub.</p></div>
+      <div class="learn-card"><div class="lc-ic">🎨</div><h3>Construire</h3><p>Dupliquer, installer et configurer le hub de ton équipe.</p></div>
+      <div class="learn-card"><div class="lc-ic">🧹</div><h3>Maintenir</h3><p>Garder le hub propre avec une routine mensuelle légère.</p></div>
       <div class="learn-card"><div class="lc-ic">🚀</div><h3>Déployer</h3><p>Équiper ton équipe avec les cockpits personnels.</p></div>
     </div>
     <h2 style="font-size:24px;margin-top:10px">Comment ça marche</h2>
     <div class="how">
       <div class="how-step"><div class="n">1</div><p>Avance <b>module par module</b>. Chaque leçon explique un point, puis un <b>atelier</b> à réaliser dans ton hub.</p></div>
-      <div class="how-step"><div class="n">2</div><p>Coche chaque étape une fois faite : <b>Morgane suit ta progression</b> et voit où tu en es.</p></div>
-      <div class="how-step"><div class="n">3</div><p>Termine par la validation des acquis (${PASS}/${QUIZ.length}) pour débloquer ton <b>attestation</b>. 🏅</p></div>
+      <div class="how-step"><div class="n">2</div><p>Coche chaque étape une fois réalisée : <b>tu vois ta progression avancer</b> au fil du parcours.</p></div>
+      <div class="how-step"><div class="n">3</div><p>Termine par la <b>validation des acquis</b> (${PASS}/${QUIZ.length}) pour confirmer que tout est en place.</p></div>
     </div>
     <div class="nav-row" style="border-top:none;justify-content:flex-start">
       <button class="btn primary" data-go="${LECONS[0].id}">Commencer la formation →</button>
@@ -832,13 +903,12 @@ function renderLesson(c){
   const{prev,next,prevLbl,nextLbl}=lessonNav(current);
   const done=state.done[current]?"done":"";
   const stepsHtml=l.exSteps?`<ul>${l.exSteps.map(s=>`<li>${s}</li>`).join("")}</ul>`:"";
-  const linksHtml=l.links?l.links.map(x=>tplButton(x.k,x.label,x.sub)).join(""):"";
+  const linksHtml=l.links?l.links.map(k=>tplButton(k)).join(""):"";
   c.innerHTML=`<div class="view stagger">
     <div class="crumb">${mod.titre}</div>
     <h2><span class="ic">${l.ic}</span>${l.titre}</h2>
     <p class="lead" style="font-size:17px;margin-top:6px">${l.intro}</p>
-    <ul class="points">${l.points.map(p=>`<li>${p}</li>`).join("")}</ul>
-    ${MOCKS[current]||""}
+    ${renderBlocks(l.blocks)}
     <div class="tip"><span class="ti">💡</span><p>${l.tip}</p></div>
     <div class="exercise ${done}" id="exBox">
       <div class="xh">✍️ À toi de jouer</div>
@@ -879,7 +949,7 @@ function renderQuiz(c){
   c.innerHTML=`<div class="view stagger">
     <div class="crumb">Validation</div>
     <h2><span class="ic">🎯</span>Validation des acquis</h2>
-    <p class="lead" style="font-size:17px">${QUIZ.length} questions · ${PASS} bonnes réponses pour décrocher ton attestation.</p>
+    <p class="lead" style="font-size:17px">${QUIZ.length} questions · ${PASS} bonnes réponses pour valider.</p>
     <div class="result" id="result"></div>
     <div id="quizBody">
       ${QUIZ.map((q,i)=>`
@@ -908,36 +978,14 @@ function renderQuiz(c){
     const passed=score>=PASS;state.quizBest=Math.max(state.quizBest,score);if(passed)state.quizPassed=true;saveState();
     const res=document.getElementById("result");res.className="result show "+(passed?"pass":"fail");
     res.innerHTML=`<div class="score">${score}/${QUIZ.length}</div>
-      <div class="msg">${passed?"Bravo, tu es Champion Notion certifié ! 🎉 Ton attestation est débloquée.":`Presque ! Il te faut ${PASS}/${QUIZ.length}. Revois les leçons concernées et retente.`}</div>
-      ${passed?`<div style="margin-top:18px"><button class="btn primary" data-go="cert">Voir mon attestation 🏅</button></div>`:`<div style="margin-top:18px"><button class="btn" id="retry">Recommencer</button></div>`}`;
+      <div class="msg">${passed?"Bravo, tu as validé la formation Champion Notion ! 🎉 Ton hub est en place et tu es prêt(e) à accompagner ton équipe.":`Presque ! Il te faut ${PASS}/${QUIZ.length}. Revois les leçons concernées et retente.`}</div>
+      ${passed?`<div style="margin-top:18px"><button class="btn primary" data-go="home">Retour à l'accueil</button></div>`:`<div style="margin-top:18px"><button class="btn" id="retry">Recommencer</button></div>`}`;
     res.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));
     if(!passed)document.getElementById("retry").onclick=()=>go("quiz");
     if(passed)syncProgress();
     updateProgress();renderNav();res.scrollIntoView({behavior:"smooth",block:"center"});
   };
   c.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));
-}
-
-/* ═══════════════════════════════ CERT ═════════════════════════════════ */
-function renderCert(c){
-  const today=new Date().toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"});
-  const name=state.nomComplet||state.prenom||"";
-  c.innerHTML=`<div class="view stagger">
-    <div class="cert">
-      <span class="seal">🏅</span>
-      <div class="ce">Attestation · Champion Notion</div>
-      <h2>Champion Notion — Nutripure</h2>
-      <div class="nm">${name}</div>
-      <p class="sub">a suivi et validé la formation Champions Notion : rôle, construction du hub d'équipe, routine de maintenance et déploiement des cockpits${state.service?` pour l'équipe <b>${state.service}</b>`:""}.</p>
-      <p class="sub" style="margin-top:16px;font-size:12px;color:var(--faint)">Délivré le ${today}</p>
-    </div>
-    <div style="text-align:center;margin-bottom:20px">
-      <a href="${TPL.qg}" target="_blank" class="btn">🏠 Ouvrir le QG Nutripure</a>
-    </div>
-    <div class="nav-row" style="justify-content:center;border-top:none">
-      <button class="btn" data-go="home">Retour à l'accueil</button>
-    </div>
-  </div>`;
 }
 
 /* ═══════════════════════════════ MOBILE / RESET / BOOT ════════════════ */
